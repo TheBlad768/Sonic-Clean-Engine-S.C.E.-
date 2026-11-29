@@ -314,7 +314,7 @@ Obj_StarPost_Stars:
 		add.w	d1,d4
 
 .next
-		asl.w	d1								; multiply by 2
+		add.w	d1,d1								; multiply by 2
 		dbf	d5,.check2
 
 		asr.w	#4,d4								; division by $10
