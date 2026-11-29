@@ -231,6 +231,24 @@ Try to keep 2 passes at all times. If you see 3, 4 or more passes, you should fi
 ## These projects are based on the Sonic Clean Engine (S.C.E.)
 
 <details>
+<summary><b>Project Sonitroid (SHC Alpha)</b> by Scrap Sorra</summary>
+<p align="center">
+  <a href="https://shc.zone/entries/contest2026/1426" target="_blank">SHC Page</a>
+  <br><br>
+  <img src="https://i.imgur.com/GrMotUa.png" style="max-width:100%;">
+</p>
+</details>
+
+<details>
+<summary><b>Falco Lombardi in South Island</b> by TomatoWave_0</summary>
+<p align="center">
+  <a href="https://shc.zone/entries/contest2026/1474" target="_blank">SHC Page</a>
+  <br><br>
+  <img src="https://i.imgur.com/yQqyWCl.png" style="max-width:100%;">
+</p>
+</details>
+
+<details>
 <summary><b>Sonic Vania (2025 Demo)</b> by JvneTh</summary>
 <p align="center">
   <a href="https://shc.zone/entries/contest2025/1212" target="_blank">SHC Page</a>
