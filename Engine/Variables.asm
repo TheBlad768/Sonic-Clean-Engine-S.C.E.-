@@ -230,6 +230,7 @@ Debug_camera_speed					ds.b 1
 Debug_object						ds.b 1				; the current position in the debug mode object list
 Last_act_end_flag					ds.b 1
 Slotted_object_bits					ds.b SlottedObject_Size		; bits to determine which slots are used for slotted objects
+Slotted_object_bits_end =				*
 Signpost_addr						ds.w 1
 Render_sprite_first_RAM					ds.l 8
 Render_sprite_first_RAM_end =				*

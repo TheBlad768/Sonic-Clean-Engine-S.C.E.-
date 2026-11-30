@@ -35,6 +35,12 @@ SetUp_ObjAttributesSlotted:
 		; check
 		lea	(Slotted_object_bits).w,a2
 		adda.w	d5,a2								; get the address of the array to use
+
+	if DEBUG_SetUpObjAttributesSlotted
+		; RaiseError is only available in DEBUG builds
+		ifdebug	jsr	(SetUp_ObjAttributesSlotted_RaiseError).l		; raise an error if there is slotted object buffer overflow
+	endif
+
 		move.b	(a2),d5
 		beq.s	.create								; if array is clear, just make the object
 

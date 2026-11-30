@@ -48,3 +48,4 @@ DEBUG_LoadRings =					0|DEBUG_ALL			; if 1, check ring status table overflow
 DEBUG_RingTouchResponse =				0|DEBUG_ALL			; if 1, check ring xy wrap position
 DEBUG_RingTouchResponse_Consume =			0|DEBUG_ALL			; if 1, check ring consumption list overflow
 DEBUG_RenderSprites =					0|DEBUG_ALL			; if 1, check object and mappings address are valid
+DEBUG_SetUpObjAttributesSlotted =			0|DEBUG_ALL			; if 1, check slotted object buffer overflow
