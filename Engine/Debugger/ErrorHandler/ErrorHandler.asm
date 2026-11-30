@@ -20,6 +20,7 @@
 		include "Engine/Debugger/ErrorHandler/Modules/Load Objects(Debug).asm"
 		include "Engine/Debugger/ErrorHandler/Modules/Load Rings(Debug).asm"
 		include "Engine/Debugger/ErrorHandler/Modules/Render Sprites(Debug).asm"
+		include "Engine/Debugger/ErrorHandler/Modules/SetUpObjAttributesSlotted(Debug).asm"
 	endif
 
 ; ---------------------------------------------------------------
