@@ -26,7 +26,7 @@ Obj_EnemyScore:
 ; =============== S U B R O U T I N E =======================================
 
 ; init
-ObjDat_EnemyScore:			subObjMainData Obj_EnemyScore.main, setBit(render_flags.level), 0, 8, 32, 1, ArtTile_StarPost, 0, TRUE, Map_EnemyScore
+ObjDat_EnemyScore:			subObjMainData Obj_EnemyScore.main, bit2mask(render_flags.level), 0, 8, 32, 1, ArtTile_StarPost, 0, TRUE, Map_EnemyScore
 
 Child6_EnemyScore:
 		dc.w 1-1

@@ -45,7 +45,7 @@ HUD_Update:
 		tst.b	(Game_paused).w							; is the game paused?
 		bne.s	.return								; if yes, branch
 		lea	(Timer).w,a1
-		cmpi.l	#bytes_to_long(0,9,59,59),(a1)+					; is the time 9:59:59?
+		cmpi.l	#makeLongB(0,9,59,59),(a1)+					; is the time 9:59:59?
 		beq.s	UpdateHUD_TimeOver						; if yes, branch
 
 		addq.b	#1,-(a1)							; increment 1/60s counter
@@ -78,7 +78,7 @@ HUD_Update:
 		move.b	LUT_HUDCentiseconds(pc,d1.w),d1
 
 		; check
-		cmpi.l	#bytes_to_long(0,9,59,59),(Timer).w				; is the time 9:59:59?
+		cmpi.l	#makeLongB(0,9,59,59),(Timer).w					; is the time 9:59:59?
 		bne.s	.skipt								; if not, branch
 		moveq	#99,d1
 

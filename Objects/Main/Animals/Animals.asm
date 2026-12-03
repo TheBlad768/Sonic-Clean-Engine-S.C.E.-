@@ -64,11 +64,11 @@ Obj_Animal:
 		move.l	(a1),animal.xvel(a0)						; x_vel and y_vel
 
 		move.b	#( \
-			setBit(render_flags.level) | \
-			setBit(status.npc.x_flip) \
+			bit2mask(render_flags.level) | \
+			bit2mask(status.npc.x_flip) \
 		),render_flags(a0)
 
-		move.l	#bytes_word_to_long(24/2,16/2,priority_6),height_pixels(a0)	; set height, width and priority
+		move.l	#makeLongBW(24/2,16/2,priority_6),height_pixels(a0)		; set height, width and priority
 		move.b	#24/2,y_radius(a0)						; set y_radius
 		move.b	#2,mapping_frame(a0)
 		move.b	#7,anim_frame_timer(a0)
@@ -167,11 +167,11 @@ Obj_Animal_Ending:
 		move.l	(a1),animal.xvel(a0)						; copy horizontal and vertical speed
 
 		move.b	#( \
-			setBit(render_flags.level) | \
-			setBit(status.npc.x_flip) \
+			bit2mask(render_flags.level) | \
+			bit2mask(status.npc.x_flip) \
 		),render_flags(a0)
 
-		move.l	#bytes_word_to_long(24/2,16/2,priority_6),height_pixels(a0)	; set height, width and priority
+		move.l	#makeLongBW(24/2,16/2,priority_6),height_pixels(a0)		; set height, width and priority
 		move.b	#24/2,y_radius(a0)						; set y_radius
 		move.b	#7,anim_frame_timer(a0)
 		jmp	(Draw_Sprite).w

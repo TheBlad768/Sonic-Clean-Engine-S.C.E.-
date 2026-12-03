@@ -63,11 +63,11 @@ Sonic_Index: offsetTable
 
 Sonic_Init:										; Routine 0
 		addq.b	#2,routine(a0)							; => Sonic_Control
-		move.w	#bytes_to_word(38/2,18/2),y_radius(a0)				; set y_radius and x_radius ; this sets Sonic's collision height (2*pixels)
+		move.w	#makeWord(38/2,18/2),y_radius(a0)				; set y_radius and x_radius ; this sets Sonic's collision height (2*pixels)
 		move.w	y_radius(a0),default_y_radius(a0)				; set default_y_radius and default_x_radius
 		move.l	#Map_Sonic,mappings_addr(a0)
-		move.l	#bytes_word_to_long(48/2,48/2,priority_2),height_pixels(a0)	; set height, width and priority
-		move.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
+		move.l	#makeLongBW(48/2,48/2,priority_2),height_pixels(a0)		; set height, width and priority
+		move.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
 		clr.b	character_id(a0)						; PlayerID_Sonic
 		move.w	#$600,Max_speed-Max_speed(a4)
 		move.w	#$C,Acceleration-Max_speed(a4)
@@ -77,7 +77,7 @@ Sonic_Init:										; Routine 0
 
 		; only happens when not starting at a checkpoint:
 		move.w	#make_art_tile(ArtTile_Sonic,0,FALSE),art_tile(a0)
-		move.w	#bytes_to_word($C,$D),top_solid_bit(a0)
+		move.w	#makeWord($C,$D),top_solid_bit(a0)
 
 		; only happens when not starting at a Special Stage ring:
 		move.w	x_pos(a0),(Saved_X_pos).w
@@ -140,8 +140,8 @@ loc_10C0C:
 		movem.l	a4-a6,-(sp)
 
 		moveq	#signextendB( \
-			setBit(status.player.in_air) | \
-			setBit(status.player.rolling) \
+			bit2mask(status.player.in_air) | \
+			bit2mask(status.player.rolling) \
 		),d0
 
 		and.b	status(a0),d0
@@ -173,7 +173,7 @@ loc_10C26:
 		bsr.w	Sonic_Animate
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.plc								; if not, branch
-		eori.b	#setBit(render_flags.y_flip),render_flags(a0)
+		eori.b	#bit2mask(render_flags.y_flip),render_flags(a0)
 
 .plc
 		bsr.w	Sonic_Load_PLC
@@ -181,8 +181,8 @@ loc_10C26:
 .touch
 
 		moveq	#signextendB( \
-			setBit(object_control.ignore_touch) | \
-			setBit(object_control.no_interaction) \
+			bit2mask(object_control.ignore_touch) | \
+			bit2mask(object_control.no_interaction) \
 		),d0
 
 		and.b	object_control(a0),d0
@@ -323,7 +323,7 @@ Sonic_InWater:
 		asr.w	y_vel(a0)							; memory operands can only be shifted one bit at a time
 		asr.w	y_vel(a0)
 		beq.s	locret_10E2C
-		move.w	#bytes_to_word(1,0),anim(a6)					; splash animation, write 1 to anim and clear prev_anim
+		move.w	#makeWord(1,0),anim(a6)						; splash animation, write 1 to anim and clear prev_anim
 		sfx	sfx_Splash,1							; splash sound
 ; ---------------------------------------------------------------------------
 
@@ -351,7 +351,7 @@ loc_10EFC:
 		beq.w	locret_10E2C							; if so, branch
 		tst.w	y_vel(a0)
 		beq.w	locret_10E2C
-		move.w	#bytes_to_word(1,0),anim(a6)					; splash animation, write 1 to anim and clear prev_anim
+		move.w	#makeWord(1,0),anim(a6)						; splash animation, write 1 to anim and clear prev_anim
 		cmpi.w	#-$1000,y_vel(a0)
 		bgt.s	loc_10F22
 		move.w	#-$1000,y_vel(a0)						; limit upward y velocity exiting the water
@@ -537,7 +537,7 @@ Sonic_ChgFallAnim:
 		and.b	(Ctrl_1_pressed_logical).w,d0					; get button presses
 		beq.s	.return
 		bset	#status.player.rolling,status(a0)
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a0)					; use "rolling"	animation
 		addq.w	#5,y_pos(a0)
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
@@ -1330,7 +1330,7 @@ SonicKnux_ChkRoll:
 
 SonicKnux_DoRoll:
 		bset	#status.player.rolling,status(a0)
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a0)					; enter roll animation
 		addq.w	#5,y_pos(a0)
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
@@ -1407,7 +1407,7 @@ loc_1182E:
 		bne.s	locret_118B2
 	endif
 
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a0)					; use "jumping" animation
 		bset	#status.player.rolling,status(a0)
 		move.b	y_radius(a0),d0
@@ -1580,7 +1580,7 @@ locret_11C5C:
 loc_11C5E:
 		btst	#button_down,(Ctrl_1_held_logical).w
 		bne.w	loc_11D16
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a0)
 		addq.w	#5,y_pos(a0)
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
@@ -1647,7 +1647,7 @@ loc_11D2E:
 		moveq	#btnABC,d0
 		and.b	(Ctrl_1_pressed_logical).w,d0
 		beq.s	loc_11D5E
-		move.w	#bytes_to_word(AniIDSonAni_SpinDash,AniIDSonAni_Walk),anim(a0)
+		move.w	#makeWord(AniIDSonAni_SpinDash,AniIDSonAni_Walk),anim(a0)
 		sfx	sfx_SpinDash
 		addi.w	#$200,spin_dash_counter(a0)
 		cmpi.w	#$800,spin_dash_counter(a0)
@@ -2253,7 +2253,7 @@ BubbleShield_Bounce:
 		bclr	#status.player.pushing,status(a0)
 		move.b	#1,jumping(a0)
 		clr.b	stick_to_convex(a0)
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a0)
 		bset	#status.player.rolling,status(a0)
 		move.b	y_radius(a0),d0
@@ -2451,7 +2451,7 @@ sub_125E0:
 		bsr.s	Sonic_Animate
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.notgrav							; if not, branch
-		eori.b	#setBit(render_flags.y_flip),render_flags(a0)
+		eori.b	#bit2mask(render_flags.y_flip),render_flags(a0)
 
 .notgrav
 		bra.w	Sonic_Load_PLC
@@ -2476,14 +2476,14 @@ SAnim_Do:
 		bmi.s	SAnim_WalkRun
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d1
 
 		and.b	status(a0),d1
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		or.b	d1,render_flags(a0)
@@ -2550,7 +2550,7 @@ SAnim_WalkRun:
 loc_126C8:
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
@@ -2565,8 +2565,8 @@ loc_126D4:
 loc_126DC:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		eor.b	d1,d2
@@ -2635,20 +2635,24 @@ loc_127C0:
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		bne.s	loc_1281E
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		tst.b	flip_type(a0)
 		bpl.s	loc_12806
-		ori.b	#setBit(render_flags.y_flip),render_flags(a0)
+
+		ori.b	#( \
+			bit2mask(render_flags.y_flip) \
+		),render_flags(a0)
+
 		neg.b	d0
 		addi.b	#$8F,d0
 		bra.s	loc_1280A
@@ -2668,13 +2672,13 @@ loc_1280A:
 loc_1281E:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		neg.b	d0
@@ -2698,15 +2702,15 @@ loc_12872:
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		bne.s	loc_128A8
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		addi.b	#-8,d0
@@ -2720,12 +2724,12 @@ loc_12872:
 loc_128A8:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) \
+			bit2mask(render_flags.x_flip) \
 		),render_flags(a0)
 
 		addi.b	#-8,d0
@@ -2743,15 +2747,15 @@ loc_128CA:
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		bne.s	loc_128FC
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		addi.b	#$B,d0
@@ -2765,13 +2769,13 @@ loc_128CA:
 loc_128FC:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		neg.b	d0
@@ -2790,19 +2794,19 @@ loc_12920:
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		bne.s	loc_1295A
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		ori.b	#( \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		neg.b	d0
@@ -2817,12 +2821,12 @@ loc_12920:
 loc_1295A:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) \
+			bit2mask(render_flags.x_flip) \
 		),render_flags(a0)
 
 		addi.b	#$B,d0
@@ -2840,15 +2844,15 @@ loc_1297C:
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		bne.s	loc_129BC
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		tst.b	flip_type(a0)
@@ -2871,16 +2875,16 @@ loc_129A8:
 loc_129BC:
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		tst.b	flip_type(a0)
 		bpl.s	loc_129D6
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		neg.b	d0
@@ -2891,8 +2895,8 @@ loc_129BC:
 loc_129D6:
 
 		ori.b	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		neg.b	d0
@@ -2910,19 +2914,22 @@ loc_129F6:
 		move.b	flip_angle(a0),d0
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		moveq	#0,d1
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d2
 
 		and.b	status(a0),d2
 		beq.s	loc_12A12
-		ori.b	#setBit(render_flags.x_flip),render_flags(a0)
+
+		ori.b	#( \
+			bit2mask(render_flags.x_flip) \
+		),render_flags(a0)
 
 loc_12A12:
 		addi.b	#$B,d0
@@ -2936,14 +2943,14 @@ loc_12A12:
 loc_12A2A:
 
 		moveq	#signextendB( \
-			setBit(status.player.x_flip) \
+			bit2mask(status.player.x_flip) \
 		),d1
 
 		and.b	status(a0),d1
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		or.b	d1,render_flags(a0)

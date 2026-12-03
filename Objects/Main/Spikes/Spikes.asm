@@ -38,7 +38,7 @@ Spikes_InitData:
 Obj_Spikes:
 
 		; init
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
 		move.b	subtype.byte(a0),d0
 		andi.w	#$F0,d0
 		lsr.w	#3,d0
@@ -47,7 +47,7 @@ Obj_Spikes:
 		move.l	#Map_Spikes,mappings_addr(a0)
 
 		; set priority and art_tile
-		move.l	#words_to_long( \
+		move.l	#makeLong( \
 		priority_4, \
 			make_art_tile(ArtTile_SpikesSprings,0,FALSE) \
 		),priority(a0)
@@ -62,10 +62,10 @@ loc_23FE8:
 		move.b	status(a0),d0
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.notgrav							; if not, branch
-		eori.b	#setBit(status.npc.y_flip),d0
+		eori.b	#bit2mask(status.npc.y_flip),d0
 
 .notgrav
-		andi.b	#setBit(status.npc.y_flip),d0
+		andi.b	#bit2mask(status.npc.y_flip),d0
 		beq.s	loc_24002
 		move.l	#sub_2413E,code_addr(a0)
 

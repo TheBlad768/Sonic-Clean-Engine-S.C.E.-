@@ -3,6 +3,12 @@
 ; ===========================================================================
 
 ; ---------------------------------------------------------------------------
+; VDP macros
+; ---------------------------------------------------------------------------
+
+	include "Engine/VDPMacros.asm"
+
+; ---------------------------------------------------------------------------
 ; simplifying macros and functions
 ; nameless temporary symbols should NOT be used inside macros because they can interfere with the surrounding code
 ; normal labels should be used instead (which automatically become local to the macro)
@@ -17,27 +23,18 @@ vdpComm function addr,type,rwd,(((type&rwd)&3)<<30)|((addr&$3FFF)<<16)|(((type&r
 ; calc VDP address
 vdpCalc function loc,($40000000|vdpCommDelta(loc))
 
+; makes a DMA command
+dmaCommLength function length,makeLong(regDMALenHigh(length>>1), regDMALenLow(length>>1))
+dmaCommSrcLow function source,makeLong(regDMASrcMid(source>>1), regDMASrcLow(source>>1))
+dmaCommSrcHigh function source,regDMASrcHigh(DMA_FLAG,source>>1)
+dmaCommSource function source,makeLong(dmaCommSrcHigh(source), dmaCommSrcLow(source))
+
 ; sign-extends a 32-bit integer to 64-bit
 ; all RAM addresses are run through this function to allow them to work in both 16-bit and 32-bit addressing modes
 ramaddr function x,-(-x)&$FFFFFFFF
 
 ; function using these variables
 id function ptr,((ptr-offset)/ptrsize+idstart)
-
-; function to convert two separate nibble into a byte
-nibbles_to_byte function nibble1,nibble2,(((nibble1)<<4)&$F0)|((nibble2)&$FF)
-
-; function to convert two separate bytes into a word
-bytes_to_word function byte1,byte2,(((byte1)<<8)&$FF00)|((byte2)&$FF)
-
-; function to convert two separate word into a long
-words_to_long function word1,word2,(((word1)<<16)&$FFFF0000)|((word2)&$FFFF)
-
-; function to convert two separate bytes and word into a long
-bytes_word_to_long function byte1,byte2,word,((((byte1)<<24)&$FF000000)|(((byte2)<<16)&$FF0000)|((word)&$FFFF))
-
-; function to convert four separate bytes into a long
-bytes_to_long function byte1,byte2,byte3,byte4,(((byte1)<<24)&$FF000000)|(((byte2)<<16)&$FF0000)|(((byte3)<<8)&$FF00)|((byte4)&$FF)
 
 ; calculates initial loop counter value for a dbf loop
 ; that writes n bytes total at x bytes per iteration
@@ -97,12 +94,47 @@ z80_ptr function x,(x)<<8&$FF00|(x)>>8&$7F|$80
 ; ---------------------------------------------------------------------------
 
 ; tells the VDP to copy a region of 68k memory to VRAM or CRAM or VSRAM
-dma68kToVDP macro source,dest,length,type
-	move.l	#(($9400|((((length)>>1)&$FF00)>>8))<<16)|($9300|(((length)>>1)&$FF)),VDP_control_port-VDP_control_port(a5)
-	move.l	#(($9600|((((source)>>1)&$FF00)>>8))<<16)|($9500|(((source)>>1)&$FF)),VDP_control_port-VDP_control_port(a5)
-	move.w	#$9700|(((((source)>>1)&$FF0000)>>16)&$7F),VDP_control_port-VDP_control_port(a5)
-	move.w	#(vdpComm(dest,type,DMA)>>16)&$FFFF,VDP_control_port-VDP_control_port(a5)
-	move.w	#vdpComm(dest,type,DMA)&$FFFF,-(sp)
+dma68kToVDP macro src,dest,length,type,bswap
+
+.src	:= src
+
+	if MOMPASS>1
+		if ((.src)&1)<>0
+			fatal "DMA is transferring from odd source $\{.src}! This will transfer the wrong data, because the VDP ignores the low bit of source address. Please align the data to an even address."
+		endif
+		if ((dest)&1)<>0
+			if (type)<>VRAM
+				fatal "DMA is transferring to odd destination $\{dest}! This is ignored on real hardware for CRAM and VSRAM, and may behave inconsistently on emulators. Please ensure that you transfer to even destinations only."
+			else
+				fatal "DMA is transferring to odd destination $\{dest}! This will byte-swap the data copied. If you want to do this, then set the last parameter of the macro to 1 instead."
+			endif
+		endif
+		if ((length)&1)<>0
+			fatal "DMA is transferring an odd number of bytes $\{length}! DMA can only transfer an even number of bytes."
+		endif
+		if (length)==0
+			fatal "DMA is transferring 0 bytes (becomes a 128kB transfer). If you really mean it, pass 128kB (131072) instead."
+		endif
+		if (((.src)+(length)-1)>>17)<>((.src)>>17)
+			fatal "DMA crosses a 128kB boundary. You should either split the DMA manually or align the source adequately."
+		endif
+	endif
+	if ~~(bswap)
+		set	.c,0
+	else
+		if (type)<>VRAM
+			fatal "Only VRAM supports byte-swap on DMA."
+		endif
+		set	.c,1
+	endif
+	move.l	#dmaCommLength(length),VDP_control_port-VDP_control_port(a5)
+	move.l	#dmaCommSrcLow(src),VDP_control_port-VDP_control_port(a5)
+
+	; move.l	#makeLong(dmaCommSrcHigh(src),highWord(vdpComm(dest|.c,type,DMA))),VDP_control_port-VDP_control_port(a5)
+	; move.w	#lowWord(vdpComm(dest|.c,type,DMA)),-(sp)
+
+	move.l	#makeLong(dmaCommSrcHigh(src),highWord(vdpComm(dest,type,DMA))),VDP_control_port-VDP_control_port(a5)
+	move.w	#lowWord(vdpComm(dest,type,DMA)),-(sp)
 	move.w	(sp)+,VDP_control_port-VDP_control_port(a5)
 	; From '  § 7  DMA TRANSFER' of https://emu-docs.org/Genesis/sega2f.htm:
 	;
@@ -118,19 +150,57 @@ dma68kToVDP macro source,dest,length,type
 	;   into RAM or by doing a final "move.w ram address $C00004""
     endm
 
-; tells the VDP to fill a region of VRAM with a certain byte
+; Tells the VDP to fill a region of VRAM with a certain byte.
+; VRAM fill works like this: the write to the data port happens as normal; that is:
+; * the high byte is written to address^1
+; * the low byte is written to address
+; Then, the remainder of the fill goes like:
+; * the address is incremented by the autoincrement register value
+; * high byte of word written to data port is written to address^1
+; * repeat until done
+; For an even target address, this means:
+; * the high byte is written to address+1
+; * the low byte is written to address
+; * the high byte is written to address (overwrites previous write)
+; * the high byte is written to address+3
+; * the high byte is written to address+2
+; * etc.
+; For an odd target address, this means:
+; * the high byte is written to address
+; * the low byte is written to address+1
+; * the high byte is written to address+3
+; * the high byte is written to address+2
+; * etc.
+; This allows reducing the length of the fill by 1.
+; It is possible to fill to CRAM and to VSRAM, but it is buggy,
+; and not emulated in most emulators.
 dmaFillVRAM macro byte,addr,length
-	move.w	#$8F01,VDP_control_port-VDP_control_port(a5)				; VRAM pointer increment: $0001
-	move.l	#(($9400|((((length)-1)&$FF00)>>8))<<16)|($9300|(((length)-1)&$FF)),VDP_control_port-VDP_control_port(a5)	; DMA length ...
-	move.w	#$9780,VDP_control_port-VDP_control_port(a5)				; VRAM fill
+	if MOMPASS>1
+		if ((addr)&1)<>0
+			fatal "DMA is filling an odd destination $\{addr}! This will cause a spurious write to the address immediately before. Please ensure you fill starting at even addresses only."
+		endif
+		if (length)==0
+			fatal "DMA is filling 0 bytes (becomes a 64kB fill). If you really mean it, pass 64kB (65536) instead."
+		endif
+	endif
+
+	; move.l	#dmaCommLength(2*(length-2)),VDP_control_port-VDP_control_port(a5)	; DMA length
+
+	move.l	#dmaCommLength(2*(length-1)),VDP_control_port-VDP_control_port(a5)	; DMA length
+	move.l	#makeLong(regAutoIncr(1),regDMASrcHigh(FILL_FLAG,0)),VDP_control_port-VDP_control_port(a5)	; VRAM pointer increment: $0001, VRAM fill
+
+	; forcing the low bit of address to be 1, as described before
+	; move.l	#vdpComm((addr)|1,VRAM,DMA),VDP_control_port-VDP_control_port(a5)	; start at ...
+	; move.w	#makeWord(byte,byte),VDP_data_port-VDP_control_port(a5)			; fill with byte
+
 	move.l	#vdpComm(addr,VRAM,DMA),VDP_control_port-VDP_control_port(a5)		; start at ...
-	move.w	#bytes_to_word(byte,byte),(VDP_data_port).l				; fill with byte
+	move.w	#makeWord(byte,0),VDP_data_port-VDP_control_port(a5)			; fill with byte
 
 .loop
-	moveq	#2,d1
+	moveq	#DMA_ACTIVE_MASK,d1
 	and.w	VDP_control_port-VDP_control_port(a5),d1
 	bne.s	.loop									; busy loop until the VDP is finished filling...
-	move.w	#$8F02,VDP_control_port-VDP_control_port(a5)				; VRAM pointer increment: $0002
+	move.w	#regAutoIncr(2),VDP_control_port-VDP_control_port(a5)			; VRAM pointer increment: $0002
     endm
 
 ; ---------------------------------------------------------------------------
@@ -778,7 +848,7 @@ DrawPlaneTextAdvanced macro source,loc,twidth,theight,vram,pal,pri,terminate
 	lea	source(pc),a1
     endif
 	locVRAM	loc,d1
-	move.l	#words_to_long( \
+	move.l	#makeLong( \
 	    bytesToXcnt(((twidth)+(tile_width-1)),tile_width), \
 	    bytesToXcnt(((theight)+(tile_height-1)),tile_height) \
 	),d2
@@ -998,7 +1068,7 @@ enableIntsSave macro
 ; ---------------------------------------------------------------------------
 
 disableDisplay macro
-	moveq	#signextendB(%10111111),d0
+	moveq	#signextendB(~DISPLAY_ON),d0
 	and.w	(VDP_reg_1_command).w,d0
 	move.w	d0,(VDP_control_port).l
     endm
@@ -1008,7 +1078,7 @@ disableDisplay macro
 ; ---------------------------------------------------------------------------
 
 enableDisplay macro
-	moveq	#%1000000,d0
+	moveq	#DISPLAY_ON,d0
 	or.w	(VDP_reg_1_command).w,d0
 	move.w	d0,(VDP_control_port).l
     endm

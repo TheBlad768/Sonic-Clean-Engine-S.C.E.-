@@ -172,7 +172,7 @@ Debug_Mode:
 		move.w	y_pos(a0),y_pos(a1)
 
 		moveq	#signextendB( \
-			~setBit(render_flags.on_screen)&$FF \
+			~bit2mask(render_flags.on_screen)&$FF \
 		),d0
 
 		and.b	render_flags(a0),d0
@@ -215,8 +215,8 @@ Debug_Mode:
 		move.w	d0,ground_vel(a0)
 		move.b	d0,double_jump_flag(a0)
 		move.b	d0,jumping(a0)
-		andi.b	#setBit(status.player.underwater),status(a0)
-		ori.b	#setBit(status.player.in_air),status(a0)
+		andi.b	#bit2mask(status.player.underwater),status(a0)
+		ori.b	#bit2mask(status.player.in_air),status(a0)
 		move.b	#PlayerID_Control,routine(a0)
 		move.w	default_y_radius(a0),y_radius(a0)				; set y_radius and x_radius
 		rts

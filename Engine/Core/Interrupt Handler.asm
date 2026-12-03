@@ -14,7 +14,7 @@ VInt:
 		beq.s	VInt_Lag_Main
 
 .wait
-		moveq	#8,d0
+		moveq	#VBLANK_MASK,d0
 		and.w	VDP_control_port-VDP_control_port(a5),d0
 		beq.s	.wait								; wait until vertical blanking is taking place
 
@@ -22,7 +22,7 @@ VInt:
 		move.l	(V_scroll_value).w,VDP_data_port-VDP_data_port(a6)		; send screen ypos to VSRAM
 
 		; detect PAL region consoles
-		btst	#0,(VDP_control_port-VDP_control_port)+1(a5)
+		btst	#IS_PAL_BIT,(VDP_control_port-VDP_control_port)+1(a5)
 		beq.s	.not_pal							; branch if it's not a PAL system
 
 		; wait to hide CRAM dots
@@ -78,7 +78,7 @@ VInt_Lag_Main:
 		beq.s	.skip_water
 
 		; detect PAL region consoles
-		btst	#0,(VDP_control_port-VDP_control_port)+1(a5)
+		btst	#IS_PAL_BIT,(VDP_control_port-VDP_control_port)+1(a5)
 		beq.s	.not_pal							; branch if it isn't a PAL system
 
 		; wait to hide CRAM dots
@@ -106,7 +106,7 @@ VInt_Lag_Main:
 .skip_water
 
 		; detect PAL region consoles
-		btst	#0,(VDP_control_port-VDP_control_port)+1(a5)
+		btst	#IS_PAL_BIT,(VDP_control_port-VDP_control_port)+1(a5)
 		beq.s	.not_pal2							; branch if it isn't a PAL system
 
 		; wait to hide CRAM dots
@@ -289,7 +289,7 @@ VInt_Level:
 
 .draw_white_flash
 		move.l	#vdpComm(0,CRAM,WRITE),VDP_control_port-VDP_control_port(a5)
-		move.l	#words_to_long(cWhite,cWhite),d0
+		move.l	#makeLong(cWhite,cWhite),d0
 
 	rept (palette_line_size*4)/4
 		move.l	d0,VDP_data_port-VDP_data_port(a6)
@@ -315,7 +315,7 @@ VInt_Level:
 
 		; draw negative flash
 		move.l	#vdpComm(0,CRAM,WRITE),VDP_control_port-VDP_control_port(a5)
-		move.l	#words_to_long($EEE,$EEE),d2
+		move.l	#makeLong($EEE,$EEE),d2
 		lea	(Normal_palette).w,a1
 
 	rept (palette_line_size*4)/4
@@ -396,7 +396,7 @@ VInt_SpecialFunction:
 ; ---------------------------------------------------------------------------
 
 .vscroll_off
-		move.w	#$8B03,VDP_control_port-VDP_control_port(a5)			; command $8B03 - VScroll full, HScroll line-based
+		move.w	#regMode3(EXINT_OFF|VSCROLL_FULL|HSCROLL_LINE),VDP_control_port-VDP_control_port(a5)	; command $8B03 - VScroll full, HScroll line-based
 		clr.l	(Special_V_int_ptr).w
 
 .return
@@ -404,7 +404,7 @@ VInt_SpecialFunction:
 ; ---------------------------------------------------------------------------
 
 .vscroll_on
-		move.w	#$8B07,VDP_control_port-VDP_control_port(a5)			; command $8B07 - VScroll cell-based, HScroll line-based
+		move.w	#regMode3(EXINT_OFF|VSCROLL_CELL|HSCROLL_LINE),VDP_control_port-VDP_control_port(a5)	; command $8B07 - VScroll cell-based, HScroll line-based
 		move.l	#.vscroll_copy,(Special_V_int_ptr).w
 
 .vscroll_copy
@@ -430,7 +430,7 @@ HInt:
 		; set
 		movem.l	a0-a1,-(sp)
 		lea	(VDP_data_port).l,a1						; load VDP data address to a1
-		move.w	#$8A00+(screen_height-1),VDP_control_port-VDP_data_port(a1)
+		move.w	#regHIntLine(screen_height-1),VDP_control_port-VDP_data_port(a1)
 		lea	(Water_palette).w,a0
 		move.l	#vdpComm(0,CRAM,WRITE),VDP_control_port-VDP_data_port(a1)
 

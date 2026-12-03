@@ -267,7 +267,7 @@ Check_SonicEndPose:
 		bpl.s	.return
 
 		lea	(Player_1).w,a1							; a1=character
-		btst	#7,status(a1)
+		btst	#status.player.prevent_tails_respawn,status(a1)
 		bne.s	.return
 		btst	#status.player.in_air,status(a1)				; is the player in the air?
 		bne.s	.return								; if yes, branch

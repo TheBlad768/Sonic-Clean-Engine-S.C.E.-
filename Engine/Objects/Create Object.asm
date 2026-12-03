@@ -115,16 +115,16 @@ Create_New_Object_3:
 		set	.a,Dynamic_object_RAM
 		set	.b,Dynamic_object_RAM_end
 		set	.c,.b-.a							; begin from bottom of array and decrease backwards
-		set	.d,.c/setBit(object_size_bits)
+		set	.d,.c/bit2mask(object_size_bits)
 
-		if (.c#setBit(object_size_bits))<>0					; modulo division
+		if (.c#bit2mask(object_size_bits))<>0					; modulo division
 			set	.d,.d+1
 		endif
 
 		set	.c,.b
 
 		rept .d									; repeat for all slots, minus exception
-			set	.c,.c-setBit(object_size_bits)				; address for previous $40 (also skip last part)
+			set	.c,.c-bit2mask(object_size_bits)			; address for previous $40 (also skip last part)
 			dc.b (.b-.c-1)/object_size-1					; write possible slots according to object_size division + hack + dbf hack
 		endr
 	even

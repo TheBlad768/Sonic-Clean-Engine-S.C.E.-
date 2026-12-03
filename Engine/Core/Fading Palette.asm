@@ -27,7 +27,7 @@ Pal_FillBlack:
 ; =============== S U B R O U T I N E =======================================
 
 Pal_FadeFromBlack:
-		move.w	#bytes_to_word((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
+		move.w	#makeWord((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
 		bsr.s	Pal_FillBlack
 		moveq	#$16-1,d4
 
@@ -122,7 +122,7 @@ Pal_AddColor:
 ; =============== S U B R O U T I N E =======================================
 
 Pal_FadeToBlack:
-		move.w	#bytes_to_word((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
+		move.w	#makeWord((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
 		moveq	#$16-1,d4
 
 		; set
@@ -227,7 +227,7 @@ Pal_FillWhite:
 ; =============== S U B R O U T I N E =======================================
 
 Pal_FadeFromWhite:
-		move.w	#bytes_to_word((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
+		move.w	#makeWord((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
 		bsr.s	Pal_FillWhite
 		moveq	#$16-1,d4
 
@@ -325,7 +325,7 @@ Pal_DecColor2:
 ; =============== S U B R O U T I N E =======================================
 
 Pal_FadeToWhite:
-		move.w	#bytes_to_word((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
+		move.w	#makeWord((palette_line_0>>8),64-1),(Palette_fade_info).w	; set fade info and fade count
 		moveq	#$16-1,d4
 
 		; set

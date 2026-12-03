@@ -66,7 +66,7 @@ Obj_TitleCard:
 		move.b	(a2)+,width_pixels(a1)
 		move.w	(a2)+,d2
 		move.b	d2,titlecard.queue_id(a1)					; place in exit queue
-		move.b	#setBit(render_flags.multi_sprite),render_flags(a1)
+		move.b	#bit2mask(render_flags.multi_sprite),render_flags(a1)
 		move.l	#Map_TitleCard,mappings_addr(a1)
 		move.w	#make_art_tile($500,0,FALSE),art_tile(a1)
 		move.w	a0,parent2(a1)

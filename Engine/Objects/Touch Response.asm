@@ -14,11 +14,11 @@ TouchResponse:
 
 		; does the player have any shields or is invincible?
 		moveq	#signextendB( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.invincible) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.invincible) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),d0
 
 		and.b	status_secondary(a0),d0
@@ -357,11 +357,11 @@ Touch_Harmful:
 
 		; does player have any shields or is invincible?
 		moveq	#signextendB( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.invincible) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.invincible) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),d0
 
 		and.b	status_secondary(a0),d0
@@ -389,7 +389,7 @@ Touch_Harmful_NoPowerUp:
 		bne.s	Touch_Harmful2							; if not, branch
 
 Touch_Harmful_HaveShield:
-		moveq	#setBit(shield_reaction.all_shields),d0				; should the object be bounced away by a shield?
+		moveq	#bit2mask(shield_reaction.all_shields),d0			; should the object be bounced away by a shield?
 		and.b	shield_reaction(a1),d0
 		beq.s	Touch_Harmful2							; if not, branch
 
@@ -442,20 +442,20 @@ HurtCharacter:
 .hasshield
 
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a0)
 
 .bounce
 		move.b	#PlayerID_Hurt,routine(a0)
 		bsr.w	Sonic_TouchFloor
 		bset	#status.player.in_air,status(a0)
-		move.l	#words_to_long(-$200,-$400),x_vel(a0)				; make Sonic bounce away from the object
+		move.l	#makeLong(-$200,-$400),x_vel(a0)				; make Sonic bounce away from the object
 		btst	#status.player.underwater,status(a0)				; is Sonic underwater?
 		beq.s	.isdry								; if not, branch
-		move.l	#words_to_long(-$100,-$200),x_vel(a0)				; slower bounce
+		move.l	#makeLong(-$100,-$200),x_vel(a0)				; slower bounce
 
 .isdry
 		move.w	x_pos(a0),d0
@@ -550,10 +550,10 @@ ShieldTouchResponse:
 
 		; does the player have any shields?
 		moveq	#signextendB( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),d0
 
 		and.b	status_secondary(a0),d0
@@ -586,7 +586,7 @@ ShieldTouch_Return:
 ; ---------------------------------------------------------------------------
 
 ShieldTouch_Width:
-		moveq	#setBit(shield_reaction.all_shields),d0				; should the object be bounced away by a shield?
+		moveq	#bit2mask(shield_reaction.all_shields),d0			; should the object be bounced away by a shield?
 		and.b	shield_reaction(a1),d0
 		beq.s	ShieldTouch_NextObj						; if not, branch
 

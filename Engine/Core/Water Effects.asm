@@ -29,14 +29,14 @@ Handle_Onscreen_Water_Height:
 
 .set
 		st	(Water_full_screen_flag).w
-		st	(H_int_counter).w						; set 256-1
+		st	(H_int_counter).w						; set gameplay_plane_height-1
 		rts
 ; ---------------------------------------------------------------------------
 
 .check
 		cmpi.w	#screen_height-1,d0
 		blo.s	.counter
-		moveq	#-1,d0								; set 256-1
+		moveq	#-1,d0								; set gameplay_plane_height-1
 
 .counter
 		move.b	d0,(H_int_counter).w

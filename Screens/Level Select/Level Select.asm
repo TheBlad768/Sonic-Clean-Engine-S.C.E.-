@@ -608,5 +608,5 @@ LSScroll_Data: HScroll_Header
 ; =============== S U B R O U T I N E =======================================
 
 LevelSelect_UpdateScreen:
-		dma68kToVDP (LevelSelect.buffer2),VRAM_Plane_A_Name_Table,VRAM_Plane_Table_Size,VRAM	; foreground buffer to VRAM
+		dma68kToVDP LevelSelect.buffer2,VRAM_Plane_A_Name_Table,VRAM_Plane_Table_Size,VRAM	; foreground buffer to VRAM
 		rts

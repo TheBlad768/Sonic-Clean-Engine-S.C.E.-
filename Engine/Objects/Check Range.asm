@@ -192,17 +192,17 @@ Check_CameraInBoundary:
 
 		; check bits
 		moveq	#signextendB( \
-			setBit(boss_music_bit) | \
-			setBit(boss_lock_y_bit) | \
-			setBit(boss_lock_x_bit) \
+			bit2mask(boss_music_bit) | \
+			bit2mask(boss_lock_y_bit) | \
+			bit2mask(boss_lock_x_bit) \
 		),d0
 
 		and.b	boss_state_flags(a0),d0
 
 		cmpi.b	#signextendB( \
-			setBit(boss_music_bit) | \
-			setBit(boss_lock_y_bit) | \
-			setBit(boss_lock_x_bit) \
+			bit2mask(boss_music_bit) | \
+			bit2mask(boss_lock_y_bit) | \
+			bit2mask(boss_lock_x_bit) \
 		),d0
 
 		bne.s	Check_InTheirRange.return					; if bits are not set, branch

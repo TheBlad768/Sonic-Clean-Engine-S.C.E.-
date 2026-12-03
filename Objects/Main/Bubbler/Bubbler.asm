@@ -191,8 +191,8 @@ Obj_Bubbler_Bubbles:
 
 		; use screen coordinates
 		move.b	#( \
-			setBit(render_flags.level) | \
-			setBit(render_flags.on_screen) \
+			bit2mask(render_flags.level) | \
+			bit2mask(render_flags.on_screen) \
 		),render_flags(a0)
 
 		move.w	x_pos(a0),bubbler_bubbles.origX(a0)
@@ -325,8 +325,8 @@ Obj_Bubbler_Bubbles:
 ; init
 ObjDat_Bubbler:		subObjMainData \
 			Obj_Bubbler.main, \
-				setBit(render_flags.level) | \
-				setBit(render_flags.on_screen), \
+				bit2mask(render_flags.level) | \
+				bit2mask(render_flags.on_screen), \
 			0, 32, 32, 1, $348, 0, FALSE, Map_Bubbler
 ; ---------------------------------------------------------------------------
 

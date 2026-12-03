@@ -546,7 +546,7 @@ SolidObject_TestClearPush:
 		beq.s	Solid_NotPushing
 		cmpi.b	#AniIDSonAni_Landing,anim(a1)
 		beq.s	Solid_NotPushing
-		move.w	#bytes_to_word(AniIDSonAni_Walk,AniIDSonAni_Run),anim(a1)	; use walking animation (and force it to restart)
+		move.w	#makeWord(AniIDSonAni_Walk,AniIDSonAni_Run),anim(a1)		; use walking animation (and force it to restart)
 
 Solid_NotPushing:
 		move.l	d6,d4
@@ -1169,7 +1169,7 @@ Release_PlayerFromObject:
 		beq.s	.return
 		lea	(Player_1).w,a1							; a1=character
 		bclr	#status.player.pushing,status(a1)
-		move.w	#bytes_to_word(AniIDSonAni_Walk,AniIDSonAni_Run),anim(a1)	; reset player anim
+		move.w	#makeWord(AniIDSonAni_Walk,AniIDSonAni_Run),anim(a1)		; reset player anim
 
 .return
 		rts

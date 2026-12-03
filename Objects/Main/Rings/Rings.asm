@@ -12,7 +12,7 @@ Obj_Ring:
 		movem.l	ObjDat_Ring(pc),d0-d3						; copy data to d0-d3
 		movem.l	d0-d3,code_addr(a0)						; set data from d0-d3 to current object
 		move.b	#collision_type.npc.ring,collision_type(a0)			; set ring collision type
-		move.w	#bytes_to_word(12/2,12/2),collision_height(a0)			; set height and width collision
+		move.w	#makeWord(12/2,12/2),collision_height(a0)			; set height and width collision
 
 		; draw
 		jmp	(Sprite_OnScreen_Test_Collision).w
@@ -29,10 +29,10 @@ Obj_Ring_Collect:
 
 		; init
 		move.l	#Map_Ring,mappings_addr(a0)
-		move.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
+		move.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
 
 		; set priority and art_tile
-		move.l	#words_to_long( \
+		move.l	#makeLong( \
 		priority_1, \
 			make_art_tile(ArtTile_Ring,1,TRUE) \
 		),priority(a0)
@@ -113,7 +113,7 @@ Obj_Bouncing_Ring:
 		movem.l	(a3),d2-d4							; load ring data
 		movem.l	d2-d4,render_flags(a1)						; set ring data
 		move.b	#collision_type.npc.ring,collision_type(a1)			; set ring collision type
-		move.w	#bytes_to_word(12/2,12/2),collision_height(a1)			; set height and width collision
+		move.w	#makeWord(12/2,12/2),collision_height(a1)			; set height and width collision
 		move.w	height_pixels(a1),y_radius(a1)					; set y_radius and x_radius
 		move.l	(a2)+,x_vel(a1)
 
@@ -293,7 +293,7 @@ Obj_Attracted_Ring:
 		movem.l	ObjDat_Ring2(pc),d0-d3						; copy data to d0-d3
 		movem.l	d0-d3,code_addr(a0)						; set data from d0-d3 to current object
 		move.b	#collision_type.npc.ring,collision_type(a0)			; set ring collision type
-		move.w	#bytes_to_word(12/2,12/2),collision_height(a0)			; set height and width collision
+		move.w	#makeWord(12/2,12/2),collision_height(a0)			; set height and width collision
 		move.w	height_pixels(a0),y_radius(a0)					; set y_radius and x_radius
 
 .main
@@ -383,21 +383,21 @@ Obj_Attracted_Ring:
 ; init
 ObjDat_Ring:			subObjMainData \
 				Sprite_OnScreen_Test_Collision, \
-					setBit(render_flags.level) | \
-					setBit(render_flags.static_mappings), \
+					bit2mask(render_flags.level) | \
+					bit2mask(render_flags.static_mappings), \
 				0, 16, 16, 2, ArtTile_Ring, 1, TRUE, Map_Ring_10+2
 
 ObjDat_Ring2:			subObjMainData \
 				Obj_Attracted_Ring.main, \
-					setBit(render_flags.level) | \
-					setBit(render_flags.static_mappings), \
+					bit2mask(render_flags.level) | \
+					bit2mask(render_flags.static_mappings), \
 				0, 16, 16, 2, ArtTile_Ring, 1, TRUE, Map_Ring_10+2
 
 ObjDat3_BouncingRing:		subObjMainData \
 				FALSE, \
-					setBit(render_flags.level) | \
-					setBit(render_flags.static_mappings) | \
-					setBit(render_flags.on_screen), \
+					bit2mask(render_flags.level) | \
+					bit2mask(render_flags.static_mappings) | \
+					bit2mask(render_flags.on_screen), \
 				0, 16, 16, 3, ArtTile_Ring_Spill, 1, TRUE, Map_Ring_10+2
 ; ---------------------------------------------------------------------------
 

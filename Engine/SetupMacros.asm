@@ -96,11 +96,32 @@ tracenum := (tracenum+1)
     endm
 tracenum := 0
 
-bit function nBits,1<<(nBits-1)
-setBit function nBits,1<<(nBits)
-signmask function val,nBits,-((-(val&bit(nBits)))&bit(nBits))
-signextend function val,nBits,(val+signmask(val,nBits))!signmask(val,nBits)
-signextendB function val,signextend(val,8)
+onebit function nBits,1<<(nBits-1)
+signmask function value,nBits,-((-(value&onebit(nBits)))&onebit(nBits))
+dosignext function value,nBits,(value+signmask(value,nBits))!signmask(value,nBits)
+signextend function value,nBits,dosignext((value&((1<<nBits)-1)),nBits)
+signextendB function value,dosignext(value&$FF,8)
+bit2mask function bit,signextend(1<<bit,8)
+bit2maskU function bit,(1<<bit)
+bit2mask16 function bit,signextend(1<<bit,16)
+
+lowByte function value,(value&$FF)
+higByte function value,lowByte(value>>8)
+
+lowWord function value,(value&$FFFF)
+highWord function value,lowWord(value>>16)
+
+makeByte function top,bottom,((top&$F)<<4)|(bottom&$F)
+makeWord function high,low,((high&$FF)<<8)|(low&$FF)
+makeLong function high,low,((high&$FFFF)<<16)|(low&$FFFF)
+
+makeLongB function top,high,low,bottom,makeLong(makeWord(top,high),makeWord(low,bottom))
+makeLongBW function top,high,word,makeLong(makeWord(top,high),(word&$FFFF))
+
+wordSwap function value,makeLong(lowWord(value),highWord(value))
+byteSwapW function value,makeWord(lowByte(value),highByte(value))
+byteSwapL function value,makeLong(byteSwapW(lowWord(value)),byteSwapW(highWord(value)))
+
 roundFloatToInteger function float,INT(float+0.5)
 min function a,b,b!((a!b)&(-(a<b)))
 max function a,b,a!((a!b)&(-(a<b)))

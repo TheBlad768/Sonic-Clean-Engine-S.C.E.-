@@ -22,8 +22,8 @@ Obj_PathSwap:
 		; init
 		move.l	#Map_PathSwap,mappings_addr(a0)
 		move.w	#make_art_tile(ArtTile_Ring,1,FALSE),art_tile(a0)
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
-		move.l	#bytes_word_to_long(128/2,128/2,priority_5),height_pixels(a0)	; set height, width and priority
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
+		move.l	#makeLongBW(128/2,128/2,priority_5),height_pixels(a0)		; set height, width and priority
 
 		; check
 		move.b	subtype.byte(a0),d0
@@ -118,10 +118,10 @@ loc_1CE26:
 		bhs.s	locret_1CE6A
 		btst	#render_flags.x_flip,render_flags(a0)
 		bne.s	loc_1CE54
-		move.w	#bytes_to_word($C,$D),top_solid_bit(a1)
+		move.w	#makeWord($C,$D),top_solid_bit(a1)
 		btst	#3,d0
 		beq.s	loc_1CE54
-		move.w	#bytes_to_word($E,$F),top_solid_bit(a1)
+		move.w	#makeWord($E,$F),top_solid_bit(a1)
 
 loc_1CE54:
 		andi.w	#drawing_mask,art_tile(a1)
@@ -164,10 +164,10 @@ loc_1CEB2:
 		bhs.s	locret_1CEF0
 		btst	#render_flags.x_flip,render_flags(a0)
 		bne.s	loc_1CEDE
-		move.w	#bytes_to_word($C,$D),top_solid_bit(a1)
+		move.w	#makeWord($C,$D),top_solid_bit(a1)
 		btst	#4,d0
 		beq.s	loc_1CEDE
-		move.w	#bytes_to_word($E,$F),top_solid_bit(a1)
+		move.w	#makeWord($E,$F),top_solid_bit(a1)
 
 loc_1CEDE:
 		andi.w	#drawing_mask,art_tile(a1)
@@ -227,10 +227,10 @@ loc_1CF8E:
 		bhs.s	locret_1CFD2
 		btst	#render_flags.x_flip,render_flags(a0)
 		bne.s	loc_1CFBC
-		move.w	#bytes_to_word($C,$D),top_solid_bit(a1)
+		move.w	#makeWord($C,$D),top_solid_bit(a1)
 		btst	#3,d0
 		beq.s	loc_1CFBC
-		move.w	#bytes_to_word($E,$F),top_solid_bit(a1)
+		move.w	#makeWord($E,$F),top_solid_bit(a1)
 
 loc_1CFBC:
 		andi.w	#drawing_mask,art_tile(a1)
@@ -273,10 +273,10 @@ loc_1D01A:
 		bhs.s	locret_1D058
 		btst	#render_flags.x_flip,render_flags(a0)
 		bne.s	loc_1D046
-		move.w	#bytes_to_word($C,$D),top_solid_bit(a1)
+		move.w	#makeWord($C,$D),top_solid_bit(a1)
 		btst	#4,d0
 		beq.s	loc_1D046
-		move.w	#bytes_to_word($E,$F),top_solid_bit(a1)
+		move.w	#makeWord($E,$F),top_solid_bit(a1)
 
 loc_1D046:
 		andi.w	#drawing_mask,art_tile(a1)
