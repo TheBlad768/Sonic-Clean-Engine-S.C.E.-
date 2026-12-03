@@ -225,6 +225,16 @@ CalcVRAM macro reg=d0
     endm
 
 ; ---------------------------------------------------------------------------
+; VDP registers list header
+; ---------------------------------------------------------------------------
+
+vdplistheader macro {INTLABEL}
+__LABEL__ label *
+	; number of entries in list minus one
+	dc.w (((__LABEL___end - __LABEL__ - 2) / 2) - 1)
+    endm
+
+; ---------------------------------------------------------------------------
 ; macro for a debug object list header
 ; must be on the same line as a label that has a corresponding _end label later
 ; ---------------------------------------------------------------------------
