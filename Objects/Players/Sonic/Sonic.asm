@@ -173,7 +173,10 @@ loc_10C26:
 		bsr.w	Sonic_Animate
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.plc								; if not, branch
-		eori.b	#bit2mask(render_flags.y_flip),render_flags(a0)
+
+		eori.b	#( \
+			bit2mask(render_flags.y_flip) \
+		),render_flags(a0)
 
 .plc
 		bsr.w	Sonic_Load_PLC
@@ -2451,7 +2454,10 @@ sub_125E0:
 		bsr.s	Sonic_Animate
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.notgrav							; if not, branch
-		eori.b	#bit2mask(render_flags.y_flip),render_flags(a0)
+
+		eori.b	#( \
+			bit2mask(render_flags.y_flip) \
+		),render_flags(a0)
 
 .notgrav
 		bra.w	Sonic_Load_PLC
