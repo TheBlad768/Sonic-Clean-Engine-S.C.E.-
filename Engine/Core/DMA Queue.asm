@@ -62,12 +62,12 @@
 ;
 ; Setting AssumeSourceAddressInBytes to 0 reduces all times by 10(1/0) cycles,
 ; but only if the DMA is not entirely discarded. However, all callers must be
-; edited to make sure the adresss given is in the correct form; you can use
+; edited to make sure the address given is in the correct form; you can use
 ; the dmaSource function for that, which also sanitizes RAM addresses.
 ;
 ; Setting AssumeSourceAddressIsRAMSafe to 1, or UseRAMSourceSafeDMA to 0,
 ; reduces all times by 14(2/0) cycles, but only if the DMA is not entirely
-; discarded. However, all callers must be edited to make sure the adresss given
+; discarded. However, all callers must be edited to make sure the address given
 ; in the correct form.
 ; ---------------------------------------------------------------------------
 ; MACRO QueueStaticDMA
@@ -128,7 +128,7 @@ Use128kbSafeDMA = 1
 ; option UseVIntSafeDMA
 ;
 ; Option to mask interrupts while updating the DMA queue. This fixes many race
-; conditions in the DMA funcion, but it costs 46(6/1) cycles. The better way to
+; conditions in the DMA function, but it costs 46(6/1) cycles. The better way to
 ; handle these race conditions would be to make unsafe callers (such as S3&K's
 ; KosPlusM decoder) prevent these by masking off interrupts before calling and then
 ; restore interrupts after.
@@ -291,12 +291,12 @@ Add_To_DMA_Queue:
 		; d1.w + d3.w > $10000.
 		sub.w	d3,d0										; Using sub instead of move and add allows checking edge cases
 		sub.w	d1,d0										; Does the transfer cross over to the next 128kB block?
-		blo.s	.doubletransfer									; Branch if yes
+		blo.s	.double_transfer								; Branch if yes
 	endif	; Use128kbSafeDMA
 	; It does not cross a 128kB boundary. So just finish writing it.
 	movep.w	d3,DMAEntry.Size(a1)									; Write DMA length, overwriting useless top byte of source address
 
-.finishxfer
+.finish_transfer
 	; Command to specify destination address and begin DMA
 	move.w	d2,d0											; Use the fact that top word of d0 is zero to avoid clearing on vdpCommReg
 	vdpCommReg d0,VRAM,DMA,0									; Convert destination address to VDP DMA command
@@ -311,13 +311,13 @@ Add_To_DMA_Queue:
 	rts
 ; ---------------------------------------------------------------------------
 	if Use128kbSafeDMA<>0
-.doubletransfer
+.double_transfer
 		; We need to split the DMA into two parts, since it crosses a 128kB block
 		add.w	d3,d0										; Set d0 to the number of words until end of current 128kB block
-		movep.w	d0,DMAEntry.Size(a1)								; Write DMA length of first part, overwriting useless top byte of source addres
+		movep.w	d0,DMAEntry.Size(a1)								; Write DMA length of first part, overwriting useless top byte of source address
 
 		cmpa.w	#DMA_queue_slot-DMAEntry.len,a1	; Does the queue have enough space for both parts?
-		beq.s	.finishxfer									; Branch if not
+		beq.s	.finish_transfer								; Branch if not
 
 		; Get second transfer's source, destination, and length
 		sub.w	d0,d3										; Set d3 to the number of words remaining
@@ -332,7 +332,7 @@ Add_To_DMA_Queue:
 
 		; Do second transfer
 		movep.l	d1,DMAEntry.len+DMAEntry.Source(a1)						; Write source address of second part; useless top byte will be overwritten later
-		movep.w	d3,DMAEntry.len+DMAEntry.Size(a1)						; Write DMA length of second part, overwriting useless top byte of source addres
+		movep.w	d3,DMAEntry.len+DMAEntry.Size(a1)						; Write DMA length of second part, overwriting useless top byte of source address
 
 		; Command to specify destination address and begin DMA
 		vdpCommReg d0,VRAM,DMA,0								; Convert destination address to VDP DMA command; we know top half of d0 is zero
@@ -384,6 +384,7 @@ Process_DMA_Queue:
 .jump0
 	ResetDMAQueue
 	rts
+
 ; ---------------------------------------------------------------------------
 ; Subroutine for initializing the DMA queue.
 ; ---------------------------------------------------------------------------
@@ -392,7 +393,7 @@ Process_DMA_Queue:
 
 Init_DMA_Queue:
 	lea	(DMA_queue).w,a0
-	moveq	#-$6C,d0										; fast-store $94 (sign-extended) in d0
+	moveq	#signextendB($94),d0									; fast-store $94 (sign-extended) in d0
 	move.l	#$93979695,d1
 
 	set	.c,0

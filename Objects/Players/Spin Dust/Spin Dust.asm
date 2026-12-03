@@ -85,11 +85,11 @@ Obj_DashDust:
 		move.w	x_pos(a2),x_pos(a0)
 		move.w	y_pos(a2),y_pos(a0)
 		move.b	status(a2),status(a0)
-		andi.b	#setBit(status.npc.x_flip),status(a0)
+		andi.b	#bit2mask(status.npc.x_flip),status(a0)
 		moveq	#4,d1
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.notgrav							; if not, branch
-		ori.b	#setBit(status.npc.y_flip),status(a0)
+		ori.b	#bit2mask(status.npc.y_flip),status(a0)
 		neg.w	d1
 
 .notgrav
@@ -180,7 +180,7 @@ DashDust_CheckSkid:
 		move.b	#4,anim(a1)							; skid dust anim
 		move.l	mappings_addr(a0),mappings_addr(a1)
 		move.b	render_flags(a0),render_flags(a1)
-		move.l	#bytes_word_to_long(8/2,8/2,priority_1),height_pixels(a1)	; set height, width and priority
+		move.l	#makeLongBW(8/2,8/2,priority_1),height_pixels(a1)		; set height, width and priority
 		move.w	art_tile(a0),art_tile(a1)
 		move.w	parent(a0),parent(a1)
 		andi.w	#drawing_mask,art_tile(a1)
@@ -227,7 +227,7 @@ Obj_DashDust_SkidDust:
 ; init
 ObjDat_DashDust:	subObjMainData \
 			Obj_DashDust.main, \
-				setBit(render_flags.level), \
+				bit2mask(render_flags.level), \
 			0, 32, 32, 1, ArtTile_DashDust, 0, FALSE, Map_DashDust
 
 ; dplc

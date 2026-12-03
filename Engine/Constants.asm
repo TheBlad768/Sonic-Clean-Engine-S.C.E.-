@@ -21,6 +21,9 @@ PSG_Sample_Rate =					Z80_Clock/16
 VDP_data_port =						$C00000				; (8=r/w, 16=r/w)
 VDP_control_port =					$C00004				; (8=r/w, 16=r/w)
 VDP_counter =						$C00008
+VDP_HV_counter =					VDP_counter
+VDP_V_counter =						VDP_HV_counter
+VDP_H_counter =						VDP_HV_counter+1
 
 PSG_input =						$C00011
 
@@ -135,7 +138,7 @@ GameModeID_LevelSelectScreen =				id(GameMode_LevelSelectScreen)		; 0
 GameModeID_LevelScreen =				id(GameMode_LevelScreen)		; 4
 
 GameModeFlag_TitleCard =				7					; flag bit
-GameModeID_TitleCard =					setBit(GameModeFlag_TitleCard)		; flag mask
+GameModeID_TitleCard =					bit2mask(GameModeFlag_TitleCard)	; flag mask
 
 ; ---------------------------------------------------------------------------
 ; Player IDs
@@ -255,14 +258,14 @@ button_start =						7
 ; Buttons masks (1 << x == pow(2, x))
 ; ---------------------------------------------------------------------------
 
-button_up_mask =					setBit(button_up)		; $01
-button_down_mask =					setBit(button_down)		; $02
-button_left_mask =					setBit(button_left)		; $04
-button_right_mask =					setBit(button_right)		; $08
-button_B_mask =						setBit(button_B)		; $10
-button_C_mask =						setBit(button_C)		; $20
-button_A_mask =						setBit(button_A)		; $40
-button_start_mask =					setBit(button_start)		; $80
+button_up_mask =					bit2mask(button_up)		; $01
+button_down_mask =					bit2mask(button_down)		; $02
+button_left_mask =					bit2mask(button_left)		; $04
+button_right_mask =					bit2mask(button_right)		; $08
+button_B_mask =						bit2mask(button_B)		; $10
+button_C_mask =						bit2mask(button_C)		; $20
+button_A_mask =						bit2mask(button_A)		; $40
+button_start_mask =					bit2mask(button_start)		; $80
 
 ; ---------------------------------------------------------------------------
 ; Joypad input
@@ -627,13 +630,13 @@ subspr_total =						(subspr_data_last-subspr_data)/subspr_size
 
 p1_standing_bit =					3
 p2_standing_bit =					p1_standing_bit + 1
-p1_standing =						setBit(p1_standing_bit)
-p2_standing =						setBit(p2_standing_bit)
+p1_standing =						bit2mask(p1_standing_bit)
+p2_standing =						bit2mask(p2_standing_bit)
 pushing_bit_delta =					2
 p1_pushing_bit =					p1_standing_bit + pushing_bit_delta
 p2_pushing_bit =					p1_pushing_bit + 1
-p1_pushing =						setBit(p1_pushing_bit)
-p2_pushing =						setBit(p2_pushing_bit)
+p1_pushing =						bit2mask(p1_pushing_bit)
+p2_pushing =						bit2mask(p2_pushing_bit)
 standing_mask =						p1_standing|p2_standing
 pushing_mask =						p1_pushing|p2_pushing
 
@@ -644,18 +647,18 @@ pushing_mask =						p1_pushing|p2_pushing
 
 p1_touch_side_bit =					0
 p2_touch_side_bit =					p1_touch_side_bit + 1
-p1_touch_side =						setBit(p1_touch_side_bit)
-p2_touch_side =						setBit(p2_touch_side_bit)
+p1_touch_side =						bit2mask(p1_touch_side_bit)
+p2_touch_side =						bit2mask(p2_touch_side_bit)
 touch_side_mask =					p1_touch_side|p2_touch_side
 p1_touch_bottom_bit =					p1_touch_side_bit + pushing_bit_delta
 p2_touch_bottom_bit =					p1_touch_bottom_bit + 1
-p1_touch_bottom =					setBit(p1_touch_bottom_bit)
-p2_touch_bottom =					setBit(p2_touch_bottom_bit)
+p1_touch_bottom =					bit2mask(p1_touch_bottom_bit)
+p2_touch_bottom =					bit2mask(p2_touch_bottom_bit)
 touch_bottom_mask =					p1_touch_bottom|p2_touch_bottom
 p1_touch_top_bit =					p1_touch_bottom_bit + pushing_bit_delta
 p2_touch_top_bit =					p1_touch_top_bit + 1
-p1_touch_top =						setBit(p1_touch_top_bit)
-p2_touch_top =						setBit(p2_touch_top_bit)
+p1_touch_top =						bit2mask(p1_touch_top_bit)
+p2_touch_top =						bit2mask(p2_touch_top_bit)
 touch_top_mask =					p1_touch_top|p2_touch_top
 
 ; ---------------------------------------------------------------------------
@@ -860,7 +863,7 @@ sprite_top_boundary =					$80
 ; ---------------------------------------------------------------------------
 
 VRAM_Plane_A_Name_Table =				$C000				; extends until $CFFF
-VRAM_Plane_W_Name_Table =				VRAM_Plane_A_Name_Table		; extends until $CFFF
+VRAM_Window_Name_Table =				VRAM_Plane_A_Name_Table		; extends until $CFFF
 VRAM_Plane_B_Name_Table =				$E000				; extends until $EFFF
 VRAM_Tile_Size =					8*8/2				; 8x8 size
 VRAM_Plane_Table_Size =					(512/8)*(256/8)*2		; 64 cells x 32 cells x 2 bytes per cell
@@ -871,7 +874,7 @@ VRAM_Horiz_Scroll_Table_Size =				224*2*2				; 224 lines * 2 bytes per entry * 2
 
 ; alias from Sonic 1 (GitHub)
 vram_fg =						VRAM_Plane_A_Name_Table		; foreground namespace
-vram_window =						VRAM_Plane_W_Name_Table		; window namespace
+vram_window =						VRAM_Window_Name_Table		; window namespace
 vram_bg =						VRAM_Plane_B_Name_Table		; background namespace
 vram_hscroll =						VRAM_Horiz_Scroll_Table		; horizontal scroll table
 vram_sprites =						VRAM_Sprite_Attribute_Table	; sprite table
@@ -911,7 +914,7 @@ palette_line3 =						(3<<13)
 palette_line_3 =					(3<<13)
 palette_line_size =					16*2				; 16 word entries
 high_priority_bit =					7
-high_priority =						setBit(15)
+high_priority =						bit2mask16(15)
 palette_mask =						$6000
 tile_mask =						$7FF
 nontile_mask =						$F800

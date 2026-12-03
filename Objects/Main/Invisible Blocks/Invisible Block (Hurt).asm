@@ -35,10 +35,10 @@ Obj_Invisible_HurtBlock:
 
 		; init
 		move.l	#Map_InvisibleBlock,mappings_addr(a0)
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
 
 		; set priority and art_tile
-		move.l	#words_to_long( \
+		move.l	#makeLong( \
 		priority_4, \
 			make_art_tile(ArtTile_Monitors,0,TRUE) \
 		),priority(a0)
@@ -156,11 +156,11 @@ sub_1F58C:
 
 		; does the player have any shields or is invincible?
 		moveq	#signextendB( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.invincible) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.invincible) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),d0
 
 		and.b	shield_reaction(a0),d0

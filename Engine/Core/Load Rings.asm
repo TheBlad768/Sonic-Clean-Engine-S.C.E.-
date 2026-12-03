@@ -136,15 +136,15 @@ Consumption_Rings:
 		movea.w	d0,a1								; load ring address
 
 		; wait
-		subi.b	#nibbles_to_byte(1,0),(a1)					; decrement timer
+		subi.b	#makeByte(1,0),(a1)						; decrement timer
 		bhs.s	.next								; if time remains, branch
-		addi.b	#nibbles_to_byte(6,0),(a1)					; reset timer to 6 frames
+		addi.b	#makeByte(6,0),(a1)						; reset timer to 6 frames
 
 		; frame
-		addq.b	#nibbles_to_byte(0,1),(a1)					; increment frame
-		moveq	#nibbles_to_byte(0,$F),d0					; maximum 15 frames
+		addq.b	#makeByte(0,1),(a1)						; increment frame
+		moveq	#makeByte(0,$F),d0						; maximum 15 frames
 		and.b	(a1),d0
-		cmpi.b	#nibbles_to_byte(0,(CMap_Ring_end-CMap_Ring)/2),d0		; is it destruction time yet?
+		cmpi.b	#makeByte(0,(CMap_Ring_end-CMap_Ring)/2),d0			; is it destruction time yet?
 		bne.s	.next								; if not, branch
 
 		; clear slot
@@ -261,7 +261,7 @@ RingTouchResponse:
 		bne.s	.attractring							; if yes, branch
 
 .consume
-		move.b	#nibbles_to_byte(5,(CMap_Ring_Spark-CMap_Ring)/2),(a4)		; set timer to 6 frames and set mapping frame
+		move.b	#makeByte(5,(CMap_Ring_Spark-CMap_Ring)/2),(a4)			; set timer to 6 frames and set mapping frame
 		bsr.s	GiveRing
 		lea	(Ring_consumption_list).w,a1
 
@@ -365,7 +365,7 @@ Render_Rings:
 		move.b	#5,(a6)								; set size of the sprite tile
 		addq.w	#2,a6								; skip link parameter
 		subq.w	#1,d7								; subtract sprite count
-		moveq	#nibbles_to_byte(0,$F),d6					; maximum 15 frames
+		moveq	#makeByte(0,$F),d6						; maximum 15 frames
 		and.b	-1(a4),d6
 		add.w	d6,d6								; multiply by 2
 		move.w	CMap_Ring(pc,d6.w),(a6)+					; VRAM

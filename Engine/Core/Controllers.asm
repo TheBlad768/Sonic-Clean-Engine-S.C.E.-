@@ -74,7 +74,7 @@ Detect_Controller:
 		moveq	#0,d0
 
 		; set
-		moveq	#setBit( \
+		moveq	#bit2mask( \
 			bytesToXcnt(.table_end-.table,2) \
 		),d1
 

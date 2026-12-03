@@ -88,7 +88,7 @@ Obj_Signpost:
 
 .nothighpriority
 		move.w	a0,(Signpost_addr).w						; put RAM address here for use by hidden monitor object
-		move.w	#bytes_to_word(60/2,48/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(60/2,48/2),y_radius(a0)				; set y_radius and x_radius
 		move.l	#AniRaw_Signpost1,animations_addr(a0)
 
 		; create stub

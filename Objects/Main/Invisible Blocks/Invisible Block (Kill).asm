@@ -12,10 +12,10 @@ Obj_Invisible_KillBlock:
 
 		; init
 		move.l	#Map_InvisibleBlock,mappings_addr(a0)
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
 
 		; set priority and art_tile
-		move.l	#words_to_long( \
+		move.l	#makeLong( \
 		priority_4, \
 			make_art_tile(ArtTile_Monitors,0,TRUE) \
 		),priority(a0)

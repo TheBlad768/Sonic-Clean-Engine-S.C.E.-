@@ -25,7 +25,7 @@ VInt_DrawLevel:
 		bmi.s	.column								; branch, if is column flag was set
 
 		; draw row tiles
-		move.w	#$8F02,d2							; VRAM increment at 2 bytes (horizontal level write)
+		move.w	#regAutoIncr(2),d2						; VRAM increment at 2 bytes (horizontal level write)
 		move.w	#$80,d3								; set next line
 		bra.s	.draw
 ; ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ VInt_DrawLevel:
 .column
 
 		; draw column tiles
-		move.w	#$8F80,d2							; VRAM increment at $80 bytes (vertical level write)
+		move.w	#regAutoIncr($80),d2						; VRAM increment at $80 bytes (vertical level write)
 		moveq	#2,d3								; set next line
 		andi.w	#$7FFF,d1							; clear column flag bit
 
@@ -56,7 +56,7 @@ VInt_DrawLevel:
 ; ---------------------------------------------------------------------------
 
 .done
-		move.w	#$8F02,VDP_control_port-VDP_control_port(a5)			; VRAM increment at 2 bytes
+		move.w	#regAutoIncr(2),VDP_control_port-VDP_control_port(a5)		; VRAM increment at 2 bytes
 
 .return
 		rts
@@ -269,16 +269,16 @@ Setup_TileColumnDraw:
 		; check xy flip flags
 		btst	#$B,d4
 		beq.s	.notflipy
-		eori.l	#words_to_long(flip_y,flip_y),d5
-		eori.l	#words_to_long(flip_y,flip_y),d3
+		eori.l	#makeLong(flip_y,flip_y),d5
+		eori.l	#makeLong(flip_y,flip_y),d3
 		swap	d5
 		swap	d3
 
 .notflipy
 		btst	#$A,d4
 		beq.s	.notflipx
-		eori.l	#words_to_long(flip_x,flip_x),d5
-		eori.l	#words_to_long(flip_x,flip_x),d3
+		eori.l	#makeLong(flip_x,flip_x),d5
+		eori.l	#makeLong(flip_x,flip_x),d3
 		exg	d3,d5
 
 .notflipx
@@ -494,15 +494,15 @@ Setup_TileRowDraw:
 		; check xy flip flags
 		btst	#$B,d4
 		beq.s	.notflipy
-		eori.l	#words_to_long(flip_y,flip_y),d5
-		eori.l	#words_to_long(flip_y,flip_y),d3
+		eori.l	#makeLong(flip_y,flip_y),d5
+		eori.l	#makeLong(flip_y,flip_y),d3
 		exg	d3,d5
 
 .notflipy
 		btst	#$A,d4
 		beq.s	.notflipx
-		eori.l	#words_to_long(flip_x,flip_x),d5
-		eori.l	#words_to_long(flip_x,flip_x),d3
+		eori.l	#makeLong(flip_x,flip_x),d5
+		eori.l	#makeLong(flip_x,flip_x),d3
 		swap	d5
 		swap	d3
 

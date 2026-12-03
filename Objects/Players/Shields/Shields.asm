@@ -40,10 +40,10 @@ Obj_FireShield:
 		tst.b	anim(a0)							; is shield in its 'dashing' state?
 		bne.s	.nothighpriority2						; if so, do not update orientation or allow changing of the priority art_tile bit
 		move.b	status(a2),status(a0)						; inherit status
-		andi.b	#setBit(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
+		andi.b	#bit2mask(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.normalgravity							; if not, branch
-		ori.b	#setBit(status.npc.y_flip),status(a0)				; if in reverse gravity, reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
+		ori.b	#bit2mask(status.npc.y_flip),status(a0)				; if in reverse gravity, reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
 
 .normalgravity
 		andi.w	#drawing_mask,art_tile(a0)
@@ -79,10 +79,10 @@ Obj_FireShield:
 
 		; sets Status_Shield, Status_FireShield, Status_LtngShield, and Status_BublShield to 0
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		move.l	#Obj_InstaShield,code_addr(a0)					; replace the Fire Shield with the Insta-Shield
@@ -131,10 +131,10 @@ Obj_LightningShield:
 		move.w	x_pos(a2),x_pos(a0)
 		move.w	y_pos(a2),y_pos(a0)
 		move.b	status(a2),status(a0)						; inherit status
-		andi.b	#setBit(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
+		andi.b	#bit2mask(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.normalgravity							; if not, branch
-		ori.b	#setBit(status.npc.y_flip),status(a0)				; if in reverse gravity, reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
+		ori.b	#bit2mask(status.npc.y_flip),status(a0)				; if in reverse gravity, reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
 
 .normalgravity
 		andi.w	#drawing_mask,art_tile(a0)
@@ -173,10 +173,10 @@ Obj_LightningShield:
 
 		; sets Status_Shield, Status_FireShield, Status_LtngShield, and Status_BublShield to 0
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		move.l	#Obj_InstaShield,code_addr(a0)					; replace the Lightning Shield with the Insta-Shield
@@ -190,10 +190,10 @@ Obj_LightningShield:
 
 		; sets Status_Shield, Status_FireShield, Status_LtngShield, and Status_BublShield to 0
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		; flashes the underwater palette white
@@ -203,7 +203,7 @@ Obj_LightningShield:
 
 .loop
 		move.l	(a1),(a2)+							; backup palette entries
-		move.l	#words_to_long(cWhite,cWhite),(a1)+				; overwrite palette entries with white
+		move.l	#makeLong(cWhite,cWhite),(a1)+					; overwrite palette entries with white
 		dbf	d0,.loop							; loop until entire thing is overwritten
 		move.b	#3,anim_frame_timer(a0)
 		rts
@@ -235,8 +235,8 @@ Obj_LightningShield_Create_Spark:
 		move.w	y_pos(a0),y_pos(a1)						; (Spark) inherit y_pos from source object (Lightning Shield, Hyper Sonic Stars)
 		move.l	mappings_addr(a0),mappings_addr(a1)				; (Spark) inherit mappings from source object (Lightning Shield, Hyper Sonic Stars)
 		move.w	art_tile(a0),art_tile(a1)					; (Spark) inherit art_tile from source object (Lightning Shield, Hyper Sonic Stars)
-		move.b	#setBit(render_flags.level),render_flags(a1)			; use screen coordinates
-		move.l	#bytes_word_to_long(16/2,16/2,priority_1),height_pixels(a1)	; set height, width and priority
+		move.b	#bit2mask(render_flags.level),render_flags(a1)			; use screen coordinates
+		move.l	#makeLongBW(16/2,16/2,priority_1),height_pixels(a1)		; set height, width and priority
 		move.b	d2,anim(a1)
 		move.l	(a2)+,x_vel(a1)							; (Spark) give x_vel and y_vel (unique to each of the four Sparks)
 
@@ -315,10 +315,10 @@ Obj_BubbleShield:
 		move.w	x_pos(a2),x_pos(a0)
 		move.w	y_pos(a2),y_pos(a0)
 		move.b	status(a2),status(a0)						; inherit status
-		andi.b	#setBit(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
+		andi.b	#bit2mask(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.normalgravity							; if not, branch
-		ori.b	#setBit(status.npc.y_flip),status(a0)				; reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
+		ori.b	#bit2mask(status.npc.y_flip),status(a0)				; reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
 
 .normalgravity
 		andi.w	#drawing_mask,art_tile(a0)
@@ -340,10 +340,10 @@ Obj_BubbleShield:
 
 		; sets Status_Shield, Status_FireShield, Status_LtngShield, and Status_BublShield to 0
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		move.l	#Obj_InstaShield,code_addr(a0)					; replace the Bubble Shield with the Insta-Shield
@@ -381,10 +381,10 @@ Obj_InstaShield:
 		move.w	x_pos(a2),x_pos(a0)						; inherit player's x_pos
 		move.w	y_pos(a2),y_pos(a0)						; inherit player's y_pos
 		move.b	status(a2),status(a0)						; inherit status
-		andi.b	#setBit(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
+		andi.b	#bit2mask(status.npc.x_flip),status(a0)				; limit inheritance to 'orientation' bit
 		tst.b	(Reverse_gravity_flag).w					; are we in reverse gravity mode?
 		beq.s	.normalgravity							; if not, branch
-		ori.b	#setBit(status.npc.y_flip),status(a0)				; reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
+		ori.b	#bit2mask(status.npc.y_flip),status(a0)				; reverse the vertical mirror render_flag bit (On if Off beforehand and vice versa)
 
 .normalgravity
 		andi.w	#drawing_mask,art_tile(a0)
@@ -662,28 +662,28 @@ Invincibility_AnimData03:
 ; init
 ObjDat_FireShield:		subObjMainData \
 				Obj_FireShield.main, \
-					setBit(render_flags.level), \
+					bit2mask(render_flags.level), \
 				0, 48, 48, 1, ArtTile_Shield, 0, FALSE, Map_FireShield
 
 ObjDat_LightningShield:		subObjMainData \
 				Obj_LightningShield.main, \
-					setBit(render_flags.level), \
+					bit2mask(render_flags.level), \
 				0, 48, 48, 1, ArtTile_Shield, 0, FALSE, Map_LightningShield
 
 ObjDat_BubbleShield:		subObjMainData \
 				Obj_BubbleShield.main, \
-					setBit(render_flags.level), \
+					bit2mask(render_flags.level), \
 				0, 48, 48, 1, ArtTile_Shield, 0, FALSE, Map_BubbleShield
 
 ObjDat_InstaShield:		subObjMainData \
 				Obj_InstaShield.main, \
-					setBit(render_flags.level), \
+					bit2mask(render_flags.level), \
 				0, 48, 48, 1, ArtTile_Shield, 0, FALSE, Map_InstaShield
 
 ObjDat_Invincibility:		subObjMainData \
 				Obj_Invincibility_Child, \
-					setBit(render_flags.level) | \
-					setBit(render_flags.multi_sprite), \
+					bit2mask(render_flags.level) | \
+					bit2mask(render_flags.multi_sprite), \
 				0, 32, 32, 1, ArtTile_Shield, 0, FALSE, Map_Invincibility
 
 ; dplc

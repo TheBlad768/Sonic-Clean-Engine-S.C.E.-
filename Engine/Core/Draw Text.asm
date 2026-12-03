@@ -101,7 +101,7 @@ Draw_PlaneText_Advanced:
 		movem.l	d1/d4-d6,-(sp)							; save the registers to the stack
 		lea	(VDP_data_port).l,a6						; load VDP data address to a6
 		lea	VDP_control_port-VDP_data_port(a6),a5				; load VDP control address to a5
-		move.w	#$8F80,VDP_control_port-VDP_control_port(a5)			; VRAM increment at $80 bytes (vertical write)
+		move.w	#regAutoIncr($80),VDP_control_port-VDP_control_port(a5)		; VRAM increment at $80 bytes (vertical write)
 
 		; get character size
 		move.w	d2,d6								; copy vertical character size to d6
@@ -146,7 +146,7 @@ Draw_PlaneText_Advanced:
 .exit
 
 		; exit
-		move.w	#$8F02,VDP_control_port-VDP_control_port(a5)			; VRAM increment at 2 bytes (draw tiles horizontally)
+		move.w	#regAutoIncr(2),VDP_control_port-VDP_control_port(a5)		; VRAM increment at 2 bytes (draw tiles horizontally)
 		movem.l	(sp)+,d1/d4-d6							; return saved registers from the stack
 		enableIntsSave
 		rts

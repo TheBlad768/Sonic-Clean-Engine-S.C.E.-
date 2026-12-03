@@ -82,8 +82,8 @@ Obj_WaveSplash:
 ; init
 ObjDat_WaveSplash:	subObjMainData \
 			Obj_WaveSplash.main, \
-				setBit(render_flags.level) | \
-				setBit(render_flags.multi_sprite), \
+				bit2mask(render_flags.level) | \
+				bit2mask(render_flags.multi_sprite), \
 			0, 24, 256, 0, $300, 0, TRUE, Map_WaveSplash
 ; ---------------------------------------------------------------------------
 

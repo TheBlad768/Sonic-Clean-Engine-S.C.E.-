@@ -3,16 +3,16 @@
 ; ---------------------------------------------------------------------------
 
 Level_VDP:
-		dc.w $8004								; disable HInt, HV counter, 8-color mode
-		dc.w $8200+(VRAM_Plane_A_Name_Table>>10)				; set foreground nametable address
-		dc.w $8300+(VRAM_Plane_B_Name_Table>>10)				; set window nametable address
-		dc.w $8400+(VRAM_Plane_B_Name_Table>>13)				; set background nametable address
-		dc.w $8700+(2<<4)							; set background color (line 3; color 0)
-		dc.w $8B03								; line scroll mode
-		dc.w $8C81								; set 40cell screen size, no interlacing, no s/h
-		dc.w $9001								; 64x32 cell nametable area
-		dc.w $9100								; set window H position at default
-		dc.w $9200								; set window V position at default
+		dc.w regMode1(HINT_OFF|HVLATCH_OFF)					; disable HInt, HV counter, 8-color mode
+		dc.w regPlaneA(VRAM_Plane_A_Name_Table)					; set foreground nametable address
+		dc.w regWindow(VRAM_Plane_B_Name_Table)					; set window nametable address
+		dc.w regPlaneB(VRAM_Plane_B_Name_Table)					; set background nametable address
+		dc.w regBGColor(2,0)							; set background color (line 3; color 0)
+		dc.w regMode3(EXINT_OFF|VSCROLL_FULL|HSCROLL_LINE)			; line scroll mode
+		dc.w regMode4(MODE_H40|SHADOWHILITE_OFF|INTERLACE_OFF)			; set 40cell screen size, no interlacing, no s/h
+		dc.w regPlaneSize(64,32)						; 64x32 cell nametable area
+		dc.w regWindowHLoc(DOCK_LEFT,0)						; set window H position at default
+		dc.w regWindowVLoc(DOCK_TOP,0)						; set window V position at default
 		dc.w 0									; end marker
 
 ; =============== S U B R O U T I N E =======================================
@@ -46,7 +46,7 @@ LevelScreen:
 	if GameDebug
 		btst	#button_C,(Ctrl_1_held).w					; is C button held?
 		beq.s	.cnotheld							; if not, branch
-		move.w	#$8C89,VDP_control_port-VDP_control_port(a6)			; set shadow/highlight mode ; warning: don't overwrite a6
+		move.w	#regMode4(MODE_H40|SHADOWHILITE_ON|INTERLACE_OFF),VDP_control_port-VDP_control_port(a6)	; set shadow/highlight mode ; warning: don't overwrite a6
 
 .cnotheld
 		btst	#button_A,(Ctrl_1_held).w					; is A button held?
@@ -56,7 +56,7 @@ LevelScreen:
 .anotheld
 	endif
 
-		move.w	#$8A00+255,(H_int_counter_command).w				; set palette change position (for water)
+		move.w	#regHIntLine(gameplay_plane_height-1),(H_int_counter_command).w	; set palette change position (for water)
 		move.w	(H_int_counter_command).w,VDP_control_port-VDP_control_port(a6)	; warning: don't overwrite a6
 
 		; load player palette
@@ -77,7 +77,7 @@ LevelScreen:
 		clearRAM Water_palette_line_2, Normal_palette
 		tst.b	(Water_flag).w
 		beq.s	.notwater
-		move.w	#$8014,VDP_control_port-VDP_control_port(a6)			; H-int enabled ; last use a6 here
+		move.w	#regMode1(HINT_ON|HVLATCH_OFF),VDP_control_port-VDP_control_port(a6)	; H-int enabled ; last use a6 here
 
 .notwater
 
@@ -169,7 +169,7 @@ LevelScreen:
 		jsr	(Process_Objects).w
 		jsr	(Render_Sprites).w
 		jsr	(Animate_Tiles).w
-		move.w	#bytes_to_word(16*2,48-1),(Palette_fade_info).w			; set fade info and fade count
+		move.w	#makeWord(16*2,48-1),(Palette_fade_info).w			; set fade info and fade count
 		jsr	(Pal_FillBlack).w
 
 		; set wait
@@ -178,7 +178,7 @@ LevelScreen:
 		move.w	d0,(Dynamic_object_RAM+(object_size*5)+wait_timer).w		; time for Title Card
 
 		; set
-		move.w	#bytes_to_word(~button_start_mask,0),(Ctrl_1).w
+		move.w	#makeWord(~button_start_mask,0),(Ctrl_1).w
 		move.l	#VInt_Level,(V_int_ptr).w					; set VInt pointer
 		andi.b	#~($80)&$FF,(Last_star_post_hit).w				; clear restore starpost data flag
 		bclr	#GameModeFlag_TitleCard,(Game_mode).w				; subtract $80 from mode to end pre-level stuff

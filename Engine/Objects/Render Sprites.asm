@@ -65,7 +65,7 @@ Render_Sprites_ObjLoop:
 
 		; clear on-screen flag
 		andi.b	#signextendB( \
-			~setBit(render_flags.on_screen)&$FF \
+			~bit2mask(render_flags.on_screen)&$FF \
 		),render_flags(a0)
 
 		move.b	render_flags(a0),d6
@@ -99,7 +99,7 @@ Render_Sprites_ObjLoop:
 		sub.w	d3,d1
 
 Render_Sprites_ScreenSpaceObj:
-		ori.b	#setBit(render_flags.on_screen),render_flags(a0)		; set on-screen flag
+		ori.b	#bit2mask(render_flags.on_screen),render_flags(a0)		; set on-screen flag
 		tst.w	d7
 		bmi.s	Render_Sprites_NextObj
 		movea.l	mappings_addr(a0),a1
@@ -235,7 +235,7 @@ loc_1AEA2:
 		sub.w	d3,d1
 
 loc_1AEE4:
-		ori.b	#setBit(render_flags.on_screen),render_flags(a0)		; set on-screen flag
+		ori.b	#bit2mask(render_flags.on_screen),render_flags(a0)		; set on-screen flag
 		tst.w	d7
 		bmi.w	Render_Sprites_NextObj
 		move.w	art_tile(a0),d5
