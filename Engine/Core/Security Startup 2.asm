@@ -15,7 +15,7 @@ Game_Program:
 		move.l	#HInt,(H_int_addr).w						; set HInt jump
 
 .wait
-		moveq	#2,d0
+		moveq	#DMA_ACTIVE_MASK,d0
 		and.w	(VDP_control_port).l,d0
 		bne.s	.wait								; wait till a DMA is completed
 

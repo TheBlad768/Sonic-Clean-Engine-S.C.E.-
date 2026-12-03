@@ -367,8 +367,8 @@ Load_Objects_YCheck:
 
 		; get object's render flags and status
 		andi.w	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),d2
 
 		; set
@@ -467,8 +467,8 @@ ChkLoadObj_YWrap:
 
 		; get object's render flags and status
 		andi.w	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),d2
 
 		; set
@@ -544,8 +544,8 @@ ChkLoadObj:
 
 		; get object's render flags and status
 		andi.w	#( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),d2
 
 		; set

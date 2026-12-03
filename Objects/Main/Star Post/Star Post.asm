@@ -226,9 +226,9 @@ Load_StarPost_Stars:
 		move.l	#Obj_StarPost_Stars,code_addr(a1)
 		move.l	#Map_StarPostStars,mappings_addr(a1)
 		move.w	#make_art_tile(ArtTile_StarPost+8,0,FALSE),art_tile(a1)
-		move.b	#setBit(render_flags.level),render_flags(a1)			; use screen coordinates
+		move.b	#bit2mask(render_flags.level),render_flags(a1)			; use screen coordinates
 		move.w	priority(a0),priority(a1)
-		move.w	#bytes_to_word(16/2,16/2),height_pixels(a1)			; set height and width
+		move.w	#makeWord(16/2,16/2),height_pixels(a1)				; set height and width
 		move.b	#1,mapping_frame(a1)
 		move.w	a0,parent3(a1)							; save parent (StarPost)
 		move.w	x_pos(a0),d3
@@ -238,7 +238,7 @@ Load_StarPost_Stars:
 		add.w	y_pos(a0),d3
 		move.w	d3,y_pos(a1)
 		move.w	d3,starpost_stars.origY(a1)
-		move.l	#words_to_long(-$400,0),x_vel(a1)
+		move.l	#makeLong(-$400,0),x_vel(a1)
 		move.w	d2,angle(a1)
 		addi.w	#256/4,d2
 
@@ -273,8 +273,16 @@ Obj_StarPost_Stars:
 
 		; load special stage
 		addq.w	#4*2,sp								; exit from object and current screen
-		move.b	#GameModeID_LevelSelectScreen,(Game_mode).w			; set screen mode to special stage
-		moveq	#$71,d0
+		move.b	#GameModeID_LevelSelectScreen,(Game_mode).w			; set screen mode to Special Stage
+
+		; set status
+		moveq	#signextendB( \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
+		),d0
+
 		and.b	(Player_1+status_secondary).w,d0
 		move.b	d0,(Saved_status_secondary).w
 		st	(Respawn_table_keep).w
@@ -331,7 +339,7 @@ Obj_StarPost_Stars:
 
 .settouch
 		move.b	#collision_type.npc.double,collision_type(a0)			; set star post collision type
-		move.w	#bytes_to_word(8/2,8/2),collision_height(a0)			; set height and width collision
+		move.w	#makeWord(8/2,8/2),collision_height(a0)				; set height and width collision
 
 .checkrange
 		cmpi.w	#$80*3,d1
@@ -376,8 +384,8 @@ Obj_StarPost_Stars:
 ; init
 ObjDat_StarPost:	subObjMainData \
 				Obj_StarPost.main, \
-					setBit(render_flags.level) | \
-					setBit(render_flags.multi_sprite), \
+					bit2mask(render_flags.level) | \
+					bit2mask(render_flags.multi_sprite), \
 				0, 80, 16, 5, ArtTile_StarPost, 0, FALSE, Map_StarPost
 ; ---------------------------------------------------------------------------
 

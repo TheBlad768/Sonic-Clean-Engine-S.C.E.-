@@ -36,16 +36,16 @@ Animate_SpriteNoSST:
 
 		; match the orientation dictated by the object
 		moveq	#signextendB( \
-			setBit(status.npc.x_flip) | \
-			setBit(status.npc.y_flip) \
+			bit2mask(status.npc.x_flip) | \
+			bit2mask(status.npc.y_flip) \
 		),d1
 
 		; with the orientation used by the object engine
 		and.b	status(a0),d1
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		or.b	d1,render_flags(a0)
@@ -141,16 +141,16 @@ Animate_SpriteMultiDelayNoSST:
 
 		; match the orientation dictated by the object
 		moveq	#signextendB( \
-			setBit(status.npc.x_flip) | \
-			setBit(status.npc.y_flip) \
+			bit2mask(status.npc.x_flip) | \
+			bit2mask(status.npc.y_flip) \
 		),d1
 
 		; with the orientation used by the object engine
 		and.b	status(a0),d1
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		or.b	d1,render_flags(a0)
@@ -341,13 +341,13 @@ Animate_SpriteAdjustFlipXYNoSST:
 
 		; with the orientation used by the object engine
 		andi.b	#( \
-			setBit(status.npc.x_flip) | \
-			setBit(status.npc.y_flip) \
+			bit2mask(status.npc.x_flip) | \
+			bit2mask(status.npc.y_flip) \
 		),d1
 
 		andi.b	#~( \
-			setBit(render_flags.x_flip) | \
-			setBit(render_flags.y_flip) \
+			bit2mask(render_flags.x_flip) | \
+			bit2mask(render_flags.y_flip) \
 		),render_flags(a0)
 
 		or.b	d1,render_flags(a0)
@@ -438,47 +438,48 @@ Animate_MultiSprite:
 
 .loop
 		lea	(a4),a1								; load address of animation script
+		moveq	#$F,d0
 
-	irp	reg, d0,d1,d2
+	irp	reg, d1,d2
 		moveq	#0,reg
 	endr
 
-		move.b	(a2)+,d0
-		move.b	d0,d1
+		move.b	(a2)+,d1
+		and.b	d1,d0								; anim_ID (2)
 		lsr.b	#4,d1								; anim_ID (1)
-		andi.b	#$F,d0								; anim_ID (2)
 		move.b	d0,d2
 		cmp.b	d0,d1
-		sne	d4								; anim_IDs not equal
+		sne	d4								; -1 if anim_IDs not equal, 0 otherwise
 		move.b	d0,d5
 		lsl.b	#4,d5
 		or.b	d0,d5								; anim_ID (2) in both nybbles
+		moveq	#$F,d0
 		move.b	(a2)+,d0
-		move.b	d0,d1
+		and.b	d1,d0
 		lsr.b	#4,d1								; anim_frame
 		tst.b	d4								; are the anim_IDs equal?
-		beq.s	.run
+		beq.s	.run_anim
 
 	irp	reg, d0,d1
 		moveq	#0,reg								; reset d0,d1 if anim_IDs not equal
 	endr
 
-.run
-		andi.b	#$F,d0								; timer until next anim_frame
+.run_anim
 		subq.b	#1,d0
-		bpl.s	.next2								; timer not yet at 0, and anim_IDs are equal
+		bpl.s	.next_sprite							; timer not yet at 0, and anim_IDs are equal
+
 		add.w	d2,d2								; anim_ID (2)
 		adda.w	(a1,d2.w),a1							; address of animation data with this ID
 		move.b	(a1),d0								; animation speed
 		move.b	1(a1,d1.w),d2							; mapping_frame of first/next anim_frame
 		bmi.s	.chk_end_FF							; if animation command parameter, branch
 
-.next
+.set_map_frame
 		andi.b	#$7F,d2
 		move.b	d2,(a3)								; store mapping_frame to OST of object
 		addq.b	#1,d1								; anim_frame
 
-.next2
+.next_sprite
 		lsl.b	#4,d1
 		or.b	d1,d0
 		move.b	d0,-1(a2)							; (2nd byte) anim_frame and anim_timer
@@ -495,7 +496,7 @@ Animate_MultiSprite:
 		bne.s	.chk_end_FE
 		moveq	#0,d1
 		move.b	1(a1),d2
-		bra.s	.next
+		bra.s	.set_map_frame
 ; ---------------------------------------------------------------------------
 
 .chk_end_FE
@@ -504,7 +505,7 @@ Animate_MultiSprite:
 		moveq	#0,d3
 		move.b	2(a1,d1.w),d1							; anim_frame
 		move.b	1(a1,d1.w),d2							; mapping_frame
-		bra.s	.next
+		bra.s	.set_map_frame
 ; ---------------------------------------------------------------------------
 
 .chk_end_FD
@@ -512,7 +513,7 @@ Animate_MultiSprite:
 		bne.s	.chk_end_FC
 		andi.b	#$F0,d5								; keep anim_ID (1)
 		or.b	2(a1,d1.w),d5							; set anim_ID (2)
-		bra.s	.next2
+		bra.s	.next_sprite
 ; ---------------------------------------------------------------------------
 
 .chk_end_FC

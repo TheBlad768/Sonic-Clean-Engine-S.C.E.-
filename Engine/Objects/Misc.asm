@@ -125,67 +125,6 @@ Perform_DPLC:
 		rts
 
 ; ---------------------------------------------------------------------------
-; Set indexed velocity
-; ---------------------------------------------------------------------------
-
-; =============== S U B R O U T I N E =======================================
-
-Set_IndexedVelocity:
-		move.w	subtype(a0),d1
-		add.w	d1,d1								; multiply by 2
-		add.w	d1,d0
-		move.l	.index(pc,d0.w),x_vel(a0)
-
-		; check flipx
-		btst	#render_flags.x_flip,render_flags(a0)
-		beq.s	.return
-		neg.w	x_vel(a0)
-
-.return
-		rts
-; ---------------------------------------------------------------------------
-
-.index
-		dc.w -$100, -$100	; 0
-		dc.w $100, -$100	; 4
-		dc.w -$200, -$200	; 8
-		dc.w $200, -$200	; C
-		dc.w -$300, -$200	; 10
-		dc.w $300, -$200	; 14
-		dc.w -$200, -$200	; 18
-		dc.w 0, -$200		; 1C
-		dc.w -$400, -$300	; 20
-		dc.w $400, -$300	; 24
-		dc.w $300, -$300	; 28
-		dc.w -$400, -$300	; 2C
-		dc.w $400, -$300	; 30
-		dc.w -$200, -$200	; 34
-		dc.w $200, -$200	; 38
-		dc.w 0, -$100		; 3C
-		dc.w -$40, -$700	; 40
-		dc.w -$80, -$700	; 44
-		dc.w -$180, -$700	; 48
-		dc.w -$100, -$700	; 4C
-		dc.w -$200, -$700	; 50
-		dc.w -$280, -$700	; 54
-		dc.w -$300, -$700	; 58
-		dc.w 0, -$100		; 5C
-		dc.w -$100, -$100	; 60
-		dc.w $100, -$100	; 64
-		dc.w -$200, -$100	; 68
-		dc.w $200, -$100	; 6C
-		dc.w -$200, -$200	; 70
-		dc.w $200, -$200	; 74
-		dc.w -$300, -$200	; 78
-		dc.w $300, -$200	; 7C
-		dc.w -$300, -$300	; 80
-		dc.w $300, -$300	; 84
-		dc.w -$400, -$300	; 88
-		dc.w $400, -$300	; 8C
-		dc.w -$200, -$300	; 90
-		dc.w $200, -$300	; 94
-
-; ---------------------------------------------------------------------------
 ; Restore level music
 ; ---------------------------------------------------------------------------
 
@@ -307,7 +246,7 @@ HurtCharacter_WithoutDamage:
 	endif
 
 		bset	#status.player.in_air,status(a1)
-		move.l	#words_to_long(-$200,-$300),x_vel(a1)				; set speed of player
+		move.l	#makeLong(-$200,-$300),x_vel(a1)				; set speed of player
 		clr.w	ground_vel(a1)							; zero out inertia
 		move.b	#AniIDSonAni_Hurt,anim(a1)					; set falling animation
 		sfx	sfx_Death,1							; play death sound
@@ -396,7 +335,7 @@ Check_PlayerCollision:
 
 Load_LevelResults:
 		lea	(Player_1).w,a1							; a1=character
-		btst	#7,status(a1)
+		btst	#status.player.prevent_tails_respawn,status(a1)
 		bne.s	.return
 		btst	#status.player.in_air,status(a1)				; is the player in the air?
 		bne.s	.return								; if yes, branch
@@ -422,8 +361,8 @@ Load_LevelResults:
 Set_PlayerEndingPose:
 
 		move.b	#( \
-			setBit(object_control.lock_control) | \
-			setBit(object_control.no_interaction) \
+			bit2mask(object_control.lock_control) | \
+			bit2mask(object_control.no_interaction) \
 		),object_control(a1)
 
 		move.b	#AniIDSonAni_Landing,anim(a1)					; set landing animation
@@ -468,7 +407,7 @@ Restore_PlayerControl:
 Restore_PlayerControl2:
 		clr.b	object_control(a1)						; restore Player's movement
 		bclr	#status.player.in_air,status(a1)
-		move.w	#bytes_to_word(AniIDSonAni_Wait,AniIDSonAni_Wait),anim(a1)
+		move.w	#makeWord(AniIDSonAni_Wait,AniIDSonAni_Wait),anim(a1)
 		clr.b	anim_frame(a1)
 		clr.b	anim_frame_timer(a1)
 		rts
@@ -513,17 +452,17 @@ Play_SFX_Continuous:
 ; =============== S U B R O U T I N E =======================================
 
 Player_IntroRightMove:
-		move.w	#bytes_to_word(btnR,btnR),d0					; set right move
+		move.w	#makeWord(btnR,btnR),d0						; set right move
 		tst.w	wait_timer(a0)							; is timer over?
 		beq.s	.notjump							; if yes, branch
 		subq.w	#1,wait_timer(a0)						; decrement timer
-		move.w	#bytes_to_word(btnA+btnR,btnR),d0				; keep jumping
+		move.w	#makeWord(btnA+btnR,btnR),d0					; keep jumping
 
 .notjump
 		btst	#status.player.pushing,status(a1)				; player hitting a solid?
 		beq.s	.notpush							; if not, branch
 		move.w	#$1F,wait_timer(a0)						; set timer
-		move.w	#bytes_to_word(btnA+btnR,btnA+btnR),d0				; set player jump
+		move.w	#makeWord(btnA+btnR,btnA+btnR),d0				; set player jump
 
 .notpush
 		move.w	d0,(Ctrl_1_logical).w
@@ -540,7 +479,7 @@ Check_LRControllerShake:
 		; wait
 		subq.b	#1,objoff_3D(a0)						; decrement timer
 		bpl.s	.skip								; if time remains, branch
-		move.w	#bytes_to_word((6-1),(1*60)),objoff_3C(a0)			; reset direction changes counter and timer
+		move.w	#makeWord((6-1),(1*60)),objoff_3C(a0)				; reset direction changes counter and timer
 
 .skip
 		movea.w	objoff_3E(a0),a2						; load controller address to a2

@@ -22,8 +22,8 @@ Obj_AutoSpin:
 		; init
 		move.l	#Map_PathSwap,mappings_addr(a0)
 		move.w	#make_art_tile(ArtTile_Ring,0,FALSE),art_tile(a0)
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
-		move.l	#bytes_word_to_long(256/2,256/2,priority_5),height_pixels(a0)	; set height, width and priority
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
+		move.l	#makeLongBW(256/2,256/2,priority_5),height_pixels(a0)		; set height, width and priority
 
 		; check
 		move.b	subtype.byte(a0),d0
@@ -184,7 +184,7 @@ sub_1E9B6:
 
 loc_1E9C0:
 		bset	#status.player.rolling,status(a1)
-		move.w	#bytes_to_word(28/2,14/2),y_radius(a1)				; set y_radius and x_radius
+		move.w	#makeWord(28/2,14/2),y_radius(a1)				; set y_radius and x_radius
 		move.b	#AniIDSonAni_Roll,anim(a1)
 		addq.w	#5,y_pos(a1)
 		sfx	sfx_Roll,1

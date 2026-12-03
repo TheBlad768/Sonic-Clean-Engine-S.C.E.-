@@ -28,7 +28,7 @@ Test_Checksum:
 		moveq	#bytesToXcnt(64,2),d7
 
 .fill
-		move.l	#words_to_long($E,$E),(VDP_data_port).l				; fill palette with red
+		move.l	#makeLong($E,$E),(VDP_data_port).l				; fill palette with red
 		dbf	d7,.fill							; repeat 32 more times
 
 		; freeze

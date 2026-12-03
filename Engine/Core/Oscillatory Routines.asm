@@ -73,12 +73,12 @@ Osc_Data:
 		; oscillation direction bitfield
 		; set to initial state
 		dc.w \
-			setBit(0) | \
-			setBit(2) | \
-			setBit(3) | \
-			setBit(4) | \
-			setBit(5) | \
-			setBit(6)
+			bit2maskU(0) | \
+			bit2maskU(2) | \
+			bit2maskU(3) | \
+			bit2maskU(4) | \
+			bit2maskU(5) | \
+			bit2maskU(6)
 
 		; baseline values
 		dc.w $80, 0								; bit F

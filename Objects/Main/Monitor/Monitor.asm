@@ -11,8 +11,8 @@ Obj_Monitor:
 		; init
 		move.l	#Map_Monitor,mappings_addr(a0)
 		move.w	#make_art_tile(ArtTile_Monitors,0,FALSE),art_tile(a0)
-		ori.b	#setBit(render_flags.level),render_flags(a0)			; use screen coordinates
-		move.l	#bytes_word_to_long(32/2,28/2,priority_3),height_pixels(a0)	; set height, width and priority
+		ori.b	#bit2mask(render_flags.level),render_flags(a0)			; use screen coordinates
+		move.l	#makeLongBW(32/2,28/2,priority_3),height_pixels(a0)		; set height, width and priority
 
 		; check broken
 		move.w	respawn_addr(a0),d0						; get address in respawn table
@@ -31,9 +31,9 @@ Obj_Monitor:
 ; ---------------------------------------------------------------------------
 
 .notbroken
-		move.w	#bytes_to_word(30/2,30/2),y_radius(a0)				; set y_radius and x_radius
+		move.w	#makeWord(30/2,30/2),y_radius(a0)				; set y_radius and x_radius
 		move.b	#collision_type.npc.monitor,collision_type(a0)			; set monitor collision type
-		move.w	#bytes_to_word(32/2,32/2),collision_height(a0)			; set height and width collision
+		move.w	#makeWord(32/2,32/2),collision_height(a0)			; set height and width collision
 		move.b	subtype.byte(a0),anim(a0)					; subtype determines what powerup is inside
 		move.l	#.main,code_addr(a0)
 
@@ -157,19 +157,19 @@ Monitor_Break:
 
 		; remove flags
 		andi.b	#~( \
-			setBit(status.player.on_object) | \
-			setBit(status.player.pushing) \
+			bit2mask(status.player.on_object) | \
+			bit2mask(status.player.pushing) \
 		),(Player_1+status).w
 
 		; set flag
-		ori.b	#setBit(status.player.in_air),(Player_1+status).w		; prevent main character from walking in the air
+		ori.b	#bit2mask(status.player.in_air),(Player_1+status).w		; prevent main character from walking in the air
 
 .spawnicon
 
 		; set flags
 		andi.b	#( \
-			setBit(status.npc.x_flip) | \
-			setBit(status.npc.y_flip) \
+			bit2mask(status.npc.x_flip) | \
+			bit2mask(status.npc.y_flip) \
 		),status(a0)
 
 		; clear
@@ -229,11 +229,11 @@ Obj_MonitorContents:
 
 		; set screen coordinates and static mapping flag
 		ori.b	#( \
-			setBit(render_flags.level) | \
-			setBit(render_flags.static_mappings) \
+			bit2mask(render_flags.level) | \
+			bit2mask(render_flags.static_mappings) \
 		),render_flags(a0)
 
-		move.l	#bytes_word_to_long(16/2,16/2,priority_3),height_pixels(a0)	; set height, width and priority
+		move.l	#makeLongBW(16/2,16/2,priority_3),height_pixels(a0)		; set height, width and priority
 		move.l	#.main,code_addr(a0)
 
 		; set move
@@ -344,9 +344,9 @@ Monitor_Give_Fire_Shield:
 
 		; remove shields flags
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.lightning_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.lightning_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		; set
@@ -363,9 +363,9 @@ Monitor_Give_Lightning_Shield:
 
 		; remove shields flags
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.bubble_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.bubble_shield) \
 		),status_secondary(a2)
 
 		; set
@@ -382,9 +382,9 @@ Monitor_Give_Bubble_Shield:
 
 		; remove shields flags
 		andi.b	#~( \
-			setBit(status_secondary.shield) | \
-			setBit(status_secondary.fire_shield) | \
-			setBit(status_secondary.lightning_shield) \
+			bit2mask(status_secondary.shield) | \
+			bit2mask(status_secondary.fire_shield) | \
+			bit2mask(status_secondary.lightning_shield) \
 		),status_secondary(a2)
 
 		; set

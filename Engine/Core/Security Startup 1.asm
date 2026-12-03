@@ -90,30 +90,30 @@ SetupValues:
 
 		; values for VDP registers
 VDPInitValues:
-		dc.b 4									; command $8004 - HInt off, enable HV counter read
-		dc.b $14								; command $8114 - display off, VInt off, DMA on, PAL off
-		dc.b $30								; command $8230 - scroll A address $C000
-		dc.b $3C								; command $833C - window address $F000
-		dc.b 7									; command $8407 - scroll B address $E000
-		dc.b $6C								; command $856C - sprite table addres $D800
-		dc.b 0									; command $8600 - null
-		dc.b 0									; command $8700 - background color Pal 0 Color 0
+		dc.b valMode1(HINT_OFF|HVLATCH_OFF)					; command $8004 - HInt off, enable HV counter read
+		dc.b valMode2(DISPLAY_OFF|VINT_OFF|DMA_ON|V30_OFF|MODE_GEN)		; command $8114 - display off, VInt off, DMA on, PAL off
+		dc.b addrPlaneA($C000)							; command $8230 - scroll A address $C000
+		dc.b addrWindow($F000)							; command $833C - window address $F000
+		dc.b addrPlaneB($E000)							; command $8407 - scroll B address $E000
+		dc.b addrSprite($D800)							; command $856C - sprite table addres $D800
+		dc.b valBaseSprite(SPRITES_LOW)						; command $8600 - null
+		dc.b valBGColor(0,0)							; command $8700 - background color Pal 0 Color 0
 		dc.b 0									; command $8800 - null
 		dc.b 0									; command $8900 - null
 		dc.b $FF								; command $8AFF - Hint timing 256-1 scanlines
-		dc.b 0									; command $8B00 - Ext Int off, VScroll full, HScroll full
-		dc.b $81								; command $8C81 - 40 cell mode, shadow/highlight off, no interlace
-		dc.b $37								; command $8D37 - HScroll table address $DC00
-		dc.b 0									; command $8E00 - null
+		dc.b valMode3(EXINT_OFF|VSCROLL_FULL|HSCROLL_FULL)			; command $8B00 - Ext Int off, VScroll full, HScroll full
+		dc.b valMode4(MODE_H40|SHADOWHILITE_OFF|INTERLACE_OFF)			; command $8C81 - 40 cell mode, shadow/highlight off, no interlace
+		dc.b addrScroll($DC00)							; command $8D37 - HScroll table address $DC00
+		dc.b valBasePlane(PLANE_B_LOW|PLANE_A_LOW)				; command $8E00 - null
 		dc.b 1									; command $8F01 - VDP auto increment 1 byte
-		dc.b 1									; command $9001 - 64x32 cell scroll size
-		dc.b 0									; command $9100 - window H left side, base point 0
-		dc.b 0									; command $9200 - window V upside, base point 0
-		dc.b $FF								; command $93FF - DMA length counter $FFFF
-		dc.b $FF								; command $94FF - see above
-		dc.b 0									; command $9500 - DMA source address $0
-		dc.b 0									; command $9600 - see above
-		dc.b $80								; command $9700 - see above + VRAM fill mode
+		dc.b valPlaneSize(64,32)						; command $9001 - 64x32 cell scroll size
+		dc.b valWindowHLoc(DOCK_LEFT,0)						; command $9100 - window H left side, base point 0
+		dc.b valWindowVLoc(DOCK_TOP,0)						; command $9200 - window V upside, base point 0
+		dc.b valDMALenLow($FFFF)						; command $93FF - DMA length counter $FFFF
+		dc.b valDMALenHigh($FFFF)						; command $94FF - see above
+		dc.b valDMASrcLow(0)							; command $9500 - DMA source address $0
+		dc.b valDMASrcMid(0)							; command $9600 - see above
+		dc.b valDMASrcHigh(FILL_FLAG,0)						; command $9700 - see above + VRAM fill mode
 VDPInitValues_end
 
 		dc.l vdpComm(0,VRAM,DMA)						; value for VRAM write mode
@@ -155,8 +155,8 @@ zStartupCodeEndLoc:
 		padding off								; unfortunately our flags got reset so we have to set them again...
 Z80StartupCode_end
 
-		dc.w $8104								; value for VDP display mode
-		dc.w $8F02								; value for VDP increment
+		dc.w regMode2(DISPLAY_OFF|VINT_OFF|DMA_OFF|V30_OFF|MODE_GEN)		; value for VDP display mode
+		dc.w regAutoIncr(2)							; value for VDP increment
 		dc.l vdpComm(0,CRAM,WRITE)						; value for CRAM write mode
 		dc.l vdpComm(0,VSRAM,WRITE)						; value for VSRAM write mode
 

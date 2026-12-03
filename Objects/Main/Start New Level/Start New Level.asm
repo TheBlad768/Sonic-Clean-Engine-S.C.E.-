@@ -26,7 +26,7 @@ Obj_StartNewLevel:
 		move.l	#Map_InvisibleBlock,mappings_addr(a0)
 
 		; set priority and art_tile
-		move.l	#words_to_long( \
+		move.l	#makeLong( \
 		priority_4, \
 			make_art_tile(ArtTile_Monitors,0,TRUE) \
 		),priority(a0)
