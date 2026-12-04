@@ -529,7 +529,7 @@ Setup_TileRowDraw:
 Get_LevelAddrChunkRow:
 		movea.l	(Level_layout_addr_ROM).w,a4
 		move.w	d0,d3
-		asr.w	#5,d3
+		asr.w	#7-2,d3
 		and.w	(Layout_row_index_mask).w,d3
 		adda.w	(a3,d3.w),a4
 
