@@ -365,24 +365,25 @@ loc_EFA2:
 ; =============== S U B R O U T I N E =======================================
 
 GetFloorPosition_BG:
-		movea.l	(Level_layout_addr_ROM).w,a1
+		movea.l	(Level_layout_addr_BG_ROM).w,a1
 		move.w	d2,d0
 		lsr.w	#5,d0
 		and.w	(Layout_row_index_mask).w,d0
 		move.w	d3,d1
 		lsr.w	#3,d1
 		move.w	d1,d4
-		lsr.w	#4,d1
+		lsr.w	#3,d1
 		add.w	d1,d1								; chunk ID to word
-		add.w	$A(a1,d0.w),d1
+		add.w	4(a1,d0.w),d1
 		adda.w	d1,a1
 		moveq	#0,d1
-		move.w	(a1),d1								; move 128*128 chunk ID to d1
-		lsl.w	#7,d1								; multiply by $80
+		move.w	(a1),d1								; move 64*64 chunk ID to d1
+		lsl.w	#5,d1								; multiply by $20
 		move.w	d2,d0
-		andi.w	#$70,d0
+		lsr.w	d0
+		andi.w	#$18,d0
 		add.w	d0,d1
-		andi.w	#$E,d4
+		andi.w	#6,d4
 		add.w	d4,d1
 		movea.l	(Level_data_addr_RAM.128x128RAM).w,a1
 		adda.l	d1,a1
@@ -391,24 +392,25 @@ GetFloorPosition_BG:
 ; =============== S U B R O U T I N E =======================================
 
 GetFloorPosition_FG:
-		movea.l	(Level_layout_addr_ROM).w,a1
+		movea.l	(Level_layout_addr_FG_ROM).w,a1
 		move.w	d2,d0
 		lsr.w	#5,d0
 		and.w	(Layout_row_index_mask).w,d0
 		move.w	d3,d1
 		lsr.w	#3,d1
 		move.w	d1,d4
-		lsr.w	#4,d1
+		lsr.w	#3,d1
 		add.w	d1,d1								; chunk ID to word
-		add.w	8(a1,d0.w),d1
+		add.w	4(a1,d0.w),d1
 		adda.w	d1,a1
 		moveq	#0,d1
-		move.w	(a1),d1								; move 128*128 chunk ID to d1
-		lsl.w	#7,d1								; multiply by $80
+		move.w	(a1),d1								; move 64*64 chunk ID to d1
+		lsl.w	#5,d1								; multiply by $20
 		move.w	d2,d0
-		andi.w	#$70,d0
+		lsr.w	d0
+		andi.w	#$18,d0
 		add.w	d0,d1
-		andi.w	#$E,d4
+		andi.w	#6,d4
 		add.w	d4,d1
 		movea.l	(Level_data_addr_RAM.128x128RAM).w,a1
 		adda.l	d1,a1

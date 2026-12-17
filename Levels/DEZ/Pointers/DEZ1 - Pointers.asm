@@ -25,7 +25,8 @@
 		; Art 1st 8x8 data, 2nd 8x8 data
 		; Blocks pointer, 1st 16x16 data, 2nd 16x16 data
 		; Chunks pointer, 1st 128x128 data, 2nd 128x128 data
-		; Layout pointer, 1st data, 2nd data
+		; Layout FG pointer, 1st data, 2nd data
+		; Layout BG pointer, 1st data, 2nd data
 		; Solid pointer, 1st data, 2nd data
 		; Objects pointer, 1st data, 2nd data
 		; Rings pointer, 1st data, 2nd data
@@ -39,7 +40,10 @@
 		Chunk_table, \
 		DEZ_128x128_KosP, \
 		0, \
-		DEZ1_Layout_Unc, \
+		Chunk_table+$800, \
+		DEZ1_Layout_FG_KosP, \
+		0, \
+		DEZ_Layout_BG_Unc, \
 		0, \
 		0, \
 		DEZ_Solid_Unc, \
@@ -74,16 +78,17 @@
 		; Starting water height
 		dc.w $1000
 
-		; Sonic palette, Knuckles palette
+		; Players palette
 		dc.b PalID_Sonic
 		dc.b PalID_Sonic							; Unused
 
-		; Water Sonic palette, Water Knuckles palette
+		; Players water palette
 		dc.b PalID_WaterSonic
 		dc.b PalID_WaterSonic							; Unused
 
 		; Players start location
-		binclude "Levels/DEZ/Start Location/1.bin"
+		binclude "Levels/DEZ/Start Location/Sonic/Act 1.bin"
+		binclude "Levels/DEZ/Start Location/Sonic/Act 1.bin"							; Unused
 
 		; Debug Mode
 	if (GameDebug)&&(~~GameDebugAlt)

@@ -137,7 +137,7 @@ Draw_TileColumn:
 		movem.w	(sp)+,d1/d6							; return saved registers from the stack
 
 		; check flag
-		tst.b	(Plane_double_update_flag).w					; is update flag was set?
+		tst.b	(Plane_double_update_flag).w					; is double update flag was set?
 		beq.s	VInt_VRAMRead.return						; if not, branch
 
 		; update 2
@@ -176,7 +176,7 @@ Draw_TileColumn2:
 		movem.w	(sp)+,d1/d6							; return saved registers from the stack
 
 		; check flag
-		tst.b	(Plane_double_update_flag).w					; is update flag was set?
+		tst.b	(Plane_double_update_flag).w					; is double update flag was set?
 		beq.s	VInt_VRAMRead.return						; if not, branch
 
 		; update 2
@@ -184,7 +184,8 @@ Draw_TileColumn2:
 
 Setup_TileColumnDraw:
 		move.w	d1,d2
-		andi.w	#$70,d2
+		asr.w	d2
+		andi.w	#$18,d2
 		move.w	d1,d3
 		lsl.w	#4,d3								; multiply by $10
 		andi.w	#$F00,d3
@@ -284,10 +285,10 @@ Setup_TileColumnDraw:
 .notflipx
 		move.l	d5,(a1)+
 		move.l	d3,(a0)+
-		addi.w	#16,d2
-		andi.w	#$70,d2
+		addi.w	#8,d2
+		andi.w	#$18,d2
 		bne.s	.skip
-		addq.w	#4,d1
+		addq.w	#2,d1
 		and.w	(Layout_row_index_mask).w,d1
 		bsr.s	Get_LevelChunkColumn
 
@@ -304,18 +305,16 @@ Setup_TileColumnDraw:
 ; =============== S U B R O U T I N E =======================================
 
 Get_LevelChunkColumn:
-		movea.l	(Level_layout_addr_ROM).w,a4
+		moveq	#0,d3
 		move.w	d0,d3
-		asr.w	#7,d3
+		asr.w	#6,d3
 		add.w	d3,d3								; chunk ID to word
 		add.w	(a3,d1.w),d3
-		adda.w	d3,a4
-		moveq	#0,d3
-		move.w	(a4),d3								; move 128*128 chunk ID to d3
-		lsl.w	#7,d3								; multiply by $80
+		move.w	-4(a3,d3.w),d3							; move 64*64 chunk ID to d3
+		lsl.w	#5,d3								; multiply by $20
 		move.w	d0,d4
 		asr.w	#3,d4
-		andi.w	#$E,d4
+		andi.w	#6,d4
 		add.w	d4,d3
 		movea.l	(Level_data_addr_RAM.128x128RAM).w,a5
 		adda.l	d3,a5
@@ -369,7 +368,7 @@ Draw_TileRow:
 		movem.w	(sp)+,d1/d6							; return saved registers from the stack
 
 		; check flag
-		tst.b	(Plane_double_update_flag).w					; is update flag was set?
+		tst.b	(Plane_double_update_flag).w					; is double update flag was set?
 		beq.s	Get_LevelChunkColumn.return					; if not, branch
 
 		; update 2
@@ -410,7 +409,7 @@ Draw_TileRow2:
 		movem.w	(sp)+,d1/d6							; return saved registers from the stack
 
 		; check flag
-		tst.b	(Plane_double_update_flag).w					; is update flag was set?
+		tst.b	(Plane_double_update_flag).w					; is double update flag was set?
 		beq.w	Get_LevelChunkColumn.return					; if not, branch
 
 		; update 2
@@ -421,11 +420,11 @@ Setup_TileRowDraw:
 		asr.w	#4,d1
 		move.w	d1,d2
 		move.w	d1,d4
-		asr.w	#3,d1
+		asr.w	#2,d1
 		add.w	d1,d1								; chunk ID to word
 		add.w	d2,d2
 		move.w	d2,d3
-		andi.w	#$E,d2
+		andi.w	#6,d2
 		add.w	d3,d3
 		andi.w	#$7C,d3
 		andi.w	#$1F,d4
@@ -510,7 +509,7 @@ Setup_TileRowDraw:
 		move.l	d5,(a1)+
 		move.l	d3,(a0)+
 		addq.w	#2,d2
-		andi.w	#$E,d2
+		andi.w	#6,d2
 		bne.s	.skip
 		addq.w	#2,d1								; chunk ID to word
 		bsr.s	Get_ChunkRow
@@ -527,18 +526,19 @@ Setup_TileRowDraw:
 ; =============== S U B R O U T I N E =======================================
 
 Get_LevelAddrChunkRow:
-		movea.l	(Level_layout_addr_ROM).w,a4
 		move.w	d0,d3
-		asr.w	#7-2,d3
+		asr.w	#6-1,d3
 		and.w	(Layout_row_index_mask).w,d3
+		lea	-4(a3),a4
 		adda.w	(a3,d3.w),a4
 
 Get_ChunkRow:
 		moveq	#0,d3
-		move.w	(a4,d1.w),d3							; move 128*128 chunk ID to d3
-		lsl.w	#7,d3								; multiply by $80
+		move.w	(a4,d1.w),d3							; move 64*64 chunk ID to d3
+		lsl.w	#5,d3								; multiply by $20
 		move.w	d0,d4
-		andi.w	#$70,d4
+		asr.w	d4
+		andi.w	#$18,d4
 		add.w	d4,d3
 		movea.l	(Level_data_addr_RAM.128x128RAM).w,a5
 		adda.l	d3,a5

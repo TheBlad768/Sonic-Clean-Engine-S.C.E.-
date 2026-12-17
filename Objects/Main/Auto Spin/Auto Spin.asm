@@ -29,6 +29,8 @@ Obj_AutoSpin:
 		move.b	subtype.byte(a0),d0
 		btst	#2,d0
 		beq.s	AutoSpin_CheckX
+
+		; vertical
 		andi.w	#7,d0
 		move.b	d0,mapping_frame(a0)
 		andi.w	#3,d0
@@ -112,7 +114,7 @@ loc_1E908:
 		bne.s	loc_1E934
 		btst	#4,subtype.byte(a0)
 		bne.s	loc_1E930
-		move.w	#$580,ground_vel(a1)
+		move.w	x_vel(a1),ground_vel(a1)
 		move.b	#1,spin_dash_flag(a1)
 		tst.b	subtype.byte(a0)
 		bpl.s	loc_1E930
@@ -156,7 +158,7 @@ loc_1E97C:
 		beq.s	loc_1E9A6
 		btst	#4,subtype.byte(a0)
 		bne.s	loc_1E9A4
-		move.w	#-$580,ground_vel(a1)
+		move.w	x_vel(a1),ground_vel(a1)
 		move.b	#1,spin_dash_flag(a1)
 		tst.b	subtype.byte(a0)
 		bpl.s	loc_1E9A4
