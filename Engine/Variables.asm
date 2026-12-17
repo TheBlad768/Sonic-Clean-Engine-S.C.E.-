@@ -36,7 +36,7 @@ KosPlus_decomp_buffer					ds.b $1000			; each module in a KosPlusM archive is de
 H_scroll_buffer						ds.l screen_height		; horizontal scroll table is built up here and then DMAed to VRAM
 H_scroll_table						ds.w 256			; offsets for background scroll positions, used by ApplyDeformation
 H_scroll_buffer_end =					*
-V_scroll_buffer						ds.l screen_width/16		; vertical scroll buffer used in various levels(320 pixels for MD1, 512 pixels for MD2)
+V_scroll_buffer						ds.l screen_width/16		; vertical scroll buffer used in various levels (320 pixels for MD1, 512 pixels for MD2)
 V_scroll_buffer_end =					*
 
 ; table variables
@@ -260,8 +260,10 @@ Water_full_screen_flag					ds.b 1				; set if water covers the entire screen (i.
 Water_flag						ds.b 1
 
 ; program pointers variables
-Level_layout_addr_ROM					ds.l 1				; level layout pointer
-Level_layout_addr2_ROM					ds.l 1				; level layout pointer 2 (+8)
+Level_layout_addr_FG_ROM				ds.l 1				; level layout pointer FG
+Level_layout_main_addr_FG_ROM				ds.l 1				; level layout main pointer FG 2 (+4)
+Level_layout_addr_BG_ROM				ds.l 1				; level layout pointer BG
+Level_layout_main_addr_BG_ROM				ds.l 1				; level layout main pointer BG 2 (+4)
 Rings_manager_addr_RAM					ds.l 1				; jump for the ring loading manager
 Object_index_addr					ds.l 1				; points to either the object index for levels
 Object_load_addr_RAM					ds.l 1				; jump for the object loading manager
@@ -292,9 +294,12 @@ Level_data_addr_RAM =					*
 .128x128Data1						ds.l 1
 .128x128Data2						ds.l 1
 .WaterFlag =						*
-.LayoutRAM						ds.l 1
-.LayoutData1						ds.l 1
-.LayoutData2						ds.l 1
+.LayoutFGRAM						ds.l 1
+.LayoutFGData1						ds.l 1
+.LayoutFGData2						ds.l 1
+.LayoutBGRAM						ds.l 1
+.LayoutBGData1						ds.l 1
+.LayoutBGData2						ds.l 1
 .SolidRAM						ds.l 1
 .SolidData1						ds.l 1
 .SolidData2						ds.l 1
@@ -315,11 +320,12 @@ Level_data_addr_RAM =					*
 .ystart							ds.w 1
 .yend							ds.w 1
 .WaterHeight						ds.w 1
-.Spal							ds.b 1
-.Kpal							ds.b 1
-.WaterSpal						ds.b 1
-.WaterKpal						ds.b 1
-.Location						ds.l 1				; players start location (xypos)
+.SPal							ds.b 1
+.KPal							ds.b 1
+.WaterSPal						ds.b 1
+.WaterKPal						ds.b 1
+.SonLoc							ds.l 1				; Sonic start location (xypos)
+.KnuxLoc						ds.l 1				; Knuckles start location (xypos)
 .Debug							ds.l 1
 Level_data_addr_RAM_end =				*
 

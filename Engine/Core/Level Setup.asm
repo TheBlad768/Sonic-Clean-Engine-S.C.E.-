@@ -19,14 +19,14 @@ Level_Setup:
 		; set
 		move.w	#.level_size-1,(Screen_Y_wrap_value).w
 		move.w	#(.level_size-1)&$FFF0,(Camera_Y_pos_mask).w
-		move.w	#((.level_size-1)>>(7-2))&$FFFC,(Layout_row_index_mask).w	; set layout y size: $FFF
+		move.w	#((.level_size-1)>>(6-1))&$FFFE,(Layout_row_index_mask).w	; set layout y size: $FFF
 
 		; next
 		move.w	(Camera_X_pos).w,(Camera_X_pos_copy).w
 		move.w	(Camera_Y_pos).w,(Camera_Y_pos_copy).w
 		lea	(Plane_buffer).w,a0
 		movea.l	(Level_data_addr_RAM.16x16RAM).w,a2
-		movea.l	(Level_layout_addr2_ROM).w,a3
+		movea.l	(Level_layout_main_addr_FG_ROM).w,a3
 		move.w	#VRAM_Plane_A_Name_Table,d7					; PNT A base: $C000
 
 		; check
@@ -36,7 +36,7 @@ Level_Setup:
 		jsr	(a1)
 
 .sskip
-		addq.w	#2,a3
+		movea.l	(Level_layout_main_addr_BG_ROM).w,a3
 		move.w	#VRAM_Plane_B_Name_Table,d7					; PNT B base: $E000
 
 		; check
@@ -67,7 +67,7 @@ Level_Events:
 		move.w	(Camera_Y_pos).w,(Camera_Y_pos_copy).w
 		lea	(Plane_buffer).w,a0
 		movea.l	(Level_data_addr_RAM.16x16RAM).w,a2
-		movea.l	(Level_layout_addr2_ROM).w,a3
+		movea.l	(Level_layout_main_addr_FG_ROM).w,a3
 		move.w	#VRAM_Plane_A_Name_Table,d7					; PNT A base: $C000
 
 		; check
@@ -77,7 +77,7 @@ Level_Events:
 		jsr	(a1)
 
 .sskip
-		addq.w	#2,a3
+		movea.l	(Level_layout_main_addr_BG_ROM).w,a3
 		move.w	#VRAM_Plane_B_Name_Table,d7					; PNT B base: $E000
 
 		; check

@@ -99,8 +99,8 @@ Load_LevelData_Secondary:
 .skipPLC
 		lea	(Level_data_addr_RAM.16x16Data1).w,a2
 
-		; load blocks, chunks, layout, solid, objects, rings
-		moveq	#6-1,d1
+		; load blocks, chunks, FG layout, BG layout, solid, objects, rings
+		moveq	#7-1,d1
 
 .finddata
 
@@ -134,12 +134,20 @@ Load_LevelData_Secondary:
 ; =============== S U B R O U T I N E =======================================
 
 Load_Level:
-		movea.l	(Level_data_addr_RAM.LayoutRAM).w,a1				; get layout pointer to a1
+		movea.l	(Level_data_addr_RAM.LayoutFGRAM).w,a1				; get FG layout pointer to a1
+		movea.l	(Level_data_addr_RAM.LayoutBGRAM).w,a2				; get BG layout pointer to a2
 
 Load_Level2:
-		move.l	a1,(Level_layout_addr_ROM).w					; save to addr
-		addq.w	#8,a1								; skip layout header
-		move.l	a1,(Level_layout_addr2_ROM).w					; save to addr2
+
+		; foreground
+		move.l	a1,(Level_layout_addr_FG_ROM).w					; save to FG addr
+		addq.w	#4,a1								; skip layout FG header
+		move.l	a1,(Level_layout_main_addr_FG_ROM).w				; save to main FG addr
+
+		; background
+		move.l	a2,(Level_layout_addr_BG_ROM).w					; save to BG addr
+		addq.w	#4,a2								; skip layout BG header
+		move.l	a2,(Level_layout_main_addr_BG_ROM).w				; save to main BG addr
 		rts
 
 ; ---------------------------------------------------------------------------
@@ -153,28 +161,8 @@ Load_LevelPointer:
 		; calc level
 		move.w	(Current_zone_and_act).w,d0
 		ror.b	#2,d0
-
-.mul =	0
-
-	if .mul
 		lsr.w	#6,d0
 		mulu.w	#(Level_data_addr_RAM_end-Level_data_addr_RAM),d0
-	else
-
-		if (Level_data_addr_RAM_end-Level_data_addr_RAM)<>$AE
-			fatal "Warning! The buffer size is different! Your buffer is $\{Level_data_addr_RAM_end-Level_data_addr_RAM}, but it's not $AE"
-		endif
-
-		; if you make a different buffer size, you need to change this code
-		move.w	d0,d1								; multiply by $AE
-		add.w	d0,d1
-		add.w	d0,d1
-		lsr.w	#2,d0
-		sub.w	d0,d1
-		lsr.w	#3,d0
-		sub.w	d0,d1
-		move.w	d1,d0
-	endif
 
 .skip
 		lea	(LevelLoadPointer).l,a2
@@ -185,7 +173,7 @@ Load_LevelPointer:
 
 		set	.a,0
 
-	rept (Level_data_addr_RAM_end-Level_data_addr_RAM)/$20				; copy $AE bytes
+	rept (Level_data_addr_RAM_end-Level_data_addr_RAM)/$20				; copy buffer bytes
 		movem.l	(a2)+,d0-d7
 		movem.l	d0-d7,.a(a3)							; copy $20 bytes
 		set	.a,.a + $20

@@ -28,7 +28,9 @@ Obj_PathSwap:
 		; check
 		move.b	subtype.byte(a0),d0
 		btst	#2,d0
-		beq.s	loc_1CD3C
+		beq.s	PathSwap_CheckX
+
+		; vertical
 		andi.w	#7,d0
 		move.b	d0,mapping_frame(a0)
 		andi.w	#3,d0
@@ -43,7 +45,7 @@ Obj_PathSwap:
 loc_1CD16:
 
 		; next
-		lea	sub_1CEF2(pc),a1
+		lea	PathSwap_MainY(pc),a1
 		move.l	a1,code_addr(a0)
 		jmp	(a1)
 ; ---------------------------------------------------------------------------
@@ -55,7 +57,7 @@ word_1CD34:
 		dc.w $100	; 3
 ; ---------------------------------------------------------------------------
 
-loc_1CD3C:
+PathSwap_CheckX:
 		andi.w	#3,d0
 		move.b	d0,mapping_frame(a0)
 		add.w	d0,d0
@@ -67,11 +69,11 @@ loc_1CD3C:
 		move.b	#1,pathswap.p1_passed(a0)
 
 loc_1CD70:
-		move.l	#loc_1CD8A,code_addr(a0)
+		move.l	#PathSwap_MainX,code_addr(a0)
 
 ; =============== S U B R O U T I N E =======================================
 
-loc_1CD8A:
+PathSwap_MainX:
 		tst.w	(Debug_placement_mode).w					; is debug mode on?
 		bne.s	loc_1CDAC							; if yes, branch
 		move.w	x_pos(a0),d1
@@ -88,7 +90,7 @@ loc_1CDAC:
 
 sub_1CDDA:
 		tst.b	(a2)+
-		bne.s	loc_1CE6C
+		bne.s	PathSwap_MainX_Alt
 		cmp.w	x_pos(a1),d1
 		bhi.s	locret_1CE6A
 		st	-1(a2)
@@ -134,7 +136,7 @@ locret_1CE6A:
 
 ; =============== S U B R O U T I N E =======================================
 
-loc_1CE6C:
+PathSwap_MainX_Alt:
 		cmp.w	x_pos(a1),d1
 		bls.s	locret_1CEF0
 		clr.b	-1(a2)
@@ -180,7 +182,7 @@ locret_1CEF0:
 
 ; =============== S U B R O U T I N E =======================================
 
-sub_1CEF2:
+PathSwap_MainY:
 		tst.w	(Debug_placement_mode).w					; is debug mode on?
 		bne.s	loc_1CF14							; if yes, branch
 		move.w	y_pos(a0),d1
@@ -197,7 +199,7 @@ loc_1CF14:
 
 sub_1CF42:
 		tst.b	(a2)+
-		bne.s	loc_1CFD4
+		bne.s	PathSwap_MainY_Alt
 		cmp.w	y_pos(a1),d1
 		bhi.s	locret_1CFD2
 		st	-1(a2)
@@ -243,7 +245,7 @@ locret_1CFD2:
 
 ; =============== S U B R O U T I N E =======================================
 
-loc_1CFD4:
+PathSwap_MainY_Alt:
 		cmp.w	y_pos(a1),d1
 		bls.s	locret_1D058
 		clr.b	-1(a2)

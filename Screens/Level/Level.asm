@@ -60,7 +60,7 @@ LevelScreen:
 		move.w	(H_int_counter_command).w,VDP_control_port-VDP_control_port(a6)	; warning: don't overwrite a6
 
 		; load player palette
-		lea	(Level_data_addr_RAM.Spal).w,a1					; load Sonic palette
+		lea	(Level_data_addr_RAM.SPal).w,a1					; load Sonic palette
 		moveq	#0,d0
 		move.b	(a1),d0								; player palette
 		move.w	d0,d1
