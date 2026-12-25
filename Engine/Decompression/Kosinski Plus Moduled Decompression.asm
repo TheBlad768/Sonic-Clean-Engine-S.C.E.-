@@ -46,7 +46,7 @@ Queue_KosPlus:
 
 LoadPLC_Raw_KosPlus:
 		move.w	(a5)+,d6
-		bmi.s	.Done
+		bmi.s	.Done								; branch, if no queue in list
 
 .queuePieces
 		movea.l	(a5)+,a1							; store source address
@@ -74,7 +74,7 @@ Process_KosPlus_Module_Queue:
 		movea.l	(KosPlus_module_queue).w,a1
 		lea	(KosPlus_decomp_buffer).w,a2
 		bsr.s	Queue_KosPlus							; add current module to decompression queue
-		ori.w	#$8000,(KosPlus_modules_left).w					; and set bit to signify decompression in progress
+		ori.w	#bit2mask16(15),(KosPlus_modules_left).w			; and set bit to signify decompression in progress
 
 .Done
 		rts
@@ -85,7 +85,7 @@ Process_KosPlus_Module_Queue:
 		bne.s	.Done								; branch if the decompression isn't complete
 
 		; otherwise, DMA the decompressed data to VRAM
-		andi.w	#$7F,(KosPlus_modules_left).w
+		andi.w	#~bit2mask16(15),(KosPlus_modules_left).w
 		move.w	#$1000/2,d3
 		subq.w	#1,(KosPlus_modules_left).w
 		bne.s	.Skip								; branch if it isn't the last module
@@ -134,7 +134,7 @@ Process_KosPlus_Module_Queue:
 
 LoadPLC_Raw_KosPlusM:
 		move.w	(a5)+,d6
-		bmi.s	.Done
+		bmi.s	.Done								; branch, if no queue in list
 
 .queuePieces
 		movea.l	(a5)+,a1							; store source address
@@ -207,18 +207,25 @@ Process_KosPlus_Module_Queue_Init:
 ; and stores the location from which processing is to resume if it did
 ; ---------------------------------------------------------------------------
 
+; $00(sp) = return address to V-int (4 bytes)
+; $04(sp) = saved all the registers to the stack (d0-a6, 60 bytes)
+; $40(sp) = interrupted sr (2 bytes)
+; $42(sp) = interrupted pc (4 bytes)
+
+VInt_KosPlus_Bookmark	= $42
+
 ; =============== S U B R O U T I N E =======================================
 
 Set_KosPlus_Bookmark:
 		tst.w	(KosPlus_decomp_queue_count).w
 		bpl.s	.Done								; branch if a decompression wasn't in progress
-		move.l	$42(sp),d0							; check address V-int is supposed to rte to
+		move.l	VInt_KosPlus_Bookmark(sp),d0					; check address V-int is supposed to rte/rtr to
 		cmpi.l	#Process_KosPlus_Queue.Main,d0
 		blo.s	.Done
 		cmpi.l	#Process_KosPlus_Queue.Done,d0
 		bhs.s	.Done
 		move.l	d0,(KosPlus_decomp_bookmark).w
-		move.l	#Backup_KosPlus_Registers,$42(sp)				; force V-int to rte here instead if needed
+		move.l	#Backup_KosPlus_Registers,VInt_KosPlus_Bookmark(sp)		; force V-int to rte/rtr here instead if needed
 
 .Done
 		rts
@@ -232,7 +239,9 @@ Set_KosPlus_Bookmark:
 Process_KosPlus_Queue:
 		tst.w	(KosPlus_decomp_queue_count).w
 		beq.s	Set_KosPlus_Bookmark.Done
-		bpl.s	.Main								; branch if a decompression was interrupted by V-int
+		bpl.s	.Main								; branch if a decompression was not interrupted by V-int
+
+		; V-int
 		movem.w	(KosPlus_decomp_stored_registers).w,d0/d2/d4-d7
 		movem.l	(KosPlus_decomp_stored_registers+(2*6)).w,a0-a1/a5
 		move.l	(KosPlus_decomp_bookmark).w,-(sp)
@@ -241,13 +250,15 @@ Process_KosPlus_Queue:
 ; ---------------------------------------------------------------------------
 
 .Main
-		ori.w	#$8000,(KosPlus_decomp_queue_count).w				; set sign bit to signify decompression in progress
+		ori.w	#bit2mask16(15),(KosPlus_decomp_queue_count).w			; set sign bit to signify decompression in progress
 		movea.l	(KosPlus_decomp_queue).w,a0
 		movea.l	(KosPlus_decomp_destination).w,a1
 		include "Engine/Decompression/Kosinski Plus Internal.asm"
 		move.l	a0,(KosPlus_decomp_queue).w
 		move.l	a1,(KosPlus_decomp_destination).w
-		andi.w	#$7FFF,(KosPlus_decomp_queue_count).w				; clear decompression in progress bit
+		andi.w	#~bit2mask16(15),(KosPlus_decomp_queue_count).w			; clear decompression in progress bit
+
+		; check
 		subq.w	#1,(KosPlus_decomp_queue_count).w
 		beq.s	.Done								; branch if there aren't any entries remaining in the queue
 		lea	(KosPlus_decomp_queue).w,a0
