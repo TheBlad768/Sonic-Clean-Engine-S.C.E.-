@@ -97,7 +97,7 @@ Process_KosPlus_Module_Queue:
 		add.w	d3,d0
 		add.w	d3,d0
 		move.w	d0,(KosPlus_module_destination).w				; set new destination
-		move.l	(KosPlus_decomp_queue).w,(KosPlus_module_queue).w		; set new source
+		move.l	(KosPlus_decomp_source).w,(KosPlus_module_source).w		; set new source
 		move.l	#dmaSource(KosPlus_decomp_buffer),d1				; set art data
 
 		; load art to VRAM
@@ -124,6 +124,8 @@ Process_KosPlus_Module_Queue:
 		moveq	#0,d0
 		move.l	d0,(a0)+							; and mark the last slot as free
 		move.w	d0,(a0)+
+
+		; check
 		move.l	(KosPlus_module_queue).w,d0
 		beq.s	LoadPLC_Raw_KosPlusM.Done					; return if the queue is now empty
 		movea.l	d0,a1
@@ -202,7 +204,7 @@ Process_KosPlus_Module_Queue_Init:
 .Gotleftover
 		move.w	d3,(KosPlus_last_module_size).w
 		move.w	d2,(KosPlus_module_destination).w
-		move.l	a1,(KosPlus_module_queue).w
+		move.l	a1,(KosPlus_module_source).w
 		addq.w	#1,(KosPlus_modules_left).w					; store total number of modules
 		rts
 
@@ -255,11 +257,9 @@ Process_KosPlus_Queue:
 
 .Main
 		ori.w	#bit2mask16(15),(KosPlus_decomp_queue_count).w			; set sign bit to signify decompression in progress
-		movea.l	(KosPlus_decomp_queue).w,a0
-		movea.l	(KosPlus_decomp_destination).w,a1
+		movem.l	(KosPlus_decomp_source).w,a0-a1					; load source and destination
 		include "Engine/Decompression/Kosinski Plus Internal.asm"
-		move.l	a0,(KosPlus_decomp_queue).w
-		move.l	a1,(KosPlus_decomp_destination).w
+		movem.l	a0-a1,(KosPlus_decomp_source).w					; set source and destination
 		andi.w	#~bit2mask16(15),(KosPlus_decomp_queue_count).w			; clear decompression in progress bit
 
 		; check
