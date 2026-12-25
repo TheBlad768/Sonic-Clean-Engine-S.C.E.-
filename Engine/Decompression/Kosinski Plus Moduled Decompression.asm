@@ -86,26 +86,30 @@ Process_KosPlus_Module_Queue:
 
 		; otherwise, DMA the decompressed data to VRAM
 		andi.w	#~bit2mask16(15),(KosPlus_modules_left).w
-		move.w	#$1000/2,d3
+		move.w	#$1000/2,d3							; set size of art
 		subq.w	#1,(KosPlus_modules_left).w
 		bne.s	.Skip								; branch if it isn't the last module
-		move.w	(KosPlus_last_module_size).w,d3
+		move.w	(KosPlus_last_module_size).w,d3					; set size of art
 
 .Skip
-		move.w	(KosPlus_module_destination).w,d2
+		move.w	(KosPlus_module_destination).w,d2				; load art destination
 		move.w	d2,d0
 		add.w	d3,d0
 		add.w	d3,d0
 		move.w	d0,(KosPlus_module_destination).w				; set new destination
 		move.l	(KosPlus_decomp_queue).w,(KosPlus_module_queue).w		; set new source
-		move.l	#dmaSource(KosPlus_decomp_buffer),d1
+		move.l	#dmaSource(KosPlus_decomp_buffer),d1				; set art data
+
+		; load art to VRAM
 		disableIntsSave
 		bsr.w	Add_To_DMA_Queue
 		enableIntsSave
+
+		; check
 		tst.w	(KosPlus_modules_left).w
 		bne.s	.Done								; return if this wasn't the last module
 		lea	(KosPlus_module_queue).w,a0
-		lea	(KosPlus_module_queue+6).w,a1
+		lea	6(a0),a1
 
 	rept bytesToXcnt(KosPlus_module_queue_end-KosPlus_module_queue,8)
 		move.l	(a1)+,(a0)+							; otherwise, shift all entries up
@@ -262,7 +266,7 @@ Process_KosPlus_Queue:
 		subq.w	#1,(KosPlus_decomp_queue_count).w
 		beq.s	.Done								; branch if there aren't any entries remaining in the queue
 		lea	(KosPlus_decomp_queue).w,a0
-		lea	(KosPlus_decomp_queue+8).w,a1
+		lea	8(a0),a1
 
 	rept bytesToXcnt(KosPlus_decomp_queue_end-KosPlus_decomp_queue,8)
 		move.l	(a1)+,(a0)+							; otherwise, shift all entries up
