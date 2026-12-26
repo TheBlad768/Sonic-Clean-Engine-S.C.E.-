@@ -21,7 +21,7 @@ LevelLoadPointer:
 		; DEZ
 		incfile.ba	DEZ_8x8_KosPM, "Levels/DEZ/Tiles/Primary.kospm"
 		incfile.ba	DEZ_16x16_Unc, "Levels/DEZ/Blocks/Primary.unc"
-		incfile.ba	DEZ_128x128_KosP, "Levels/DEZ/Chunks/Primary.kosp"
+		incfile.ba	DEZ_64x64_KosP, "Levels/DEZ/Chunks/Primary.kosp"
 
 ; ===========================================================================
 ; Collision data

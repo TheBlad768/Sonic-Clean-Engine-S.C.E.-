@@ -5,7 +5,7 @@
 	dsset ramaddr($FFFF0000)							; pretend we're in the RAM
 
 RAM_start =						*
-Chunk_table						ds.b $100*$80			; chunk (128x128) definitions, $80 bytes per definition
+Chunk_table						ds.b $400*$20			; chunk (64x64) definitions, $20 bytes per definition
 Chunk_table_end =					*
 
 ; object variables (110 objects)
@@ -13,9 +13,9 @@ Object_RAM =						*
 Player_1						ds.b object_size		; main character in 1 player mode
 							ds.b object_size		; Tails in a Sonic and Tails game
 Reserved_object_3					ds.b object_size		; during a level, an object whose sole purpose is to clear the collision response list is stored here
+Reserved_object_4					ds.b object_size		; unused
 Dynamic_object_RAM					ds.b object_size*90		; 90 objects
 Dynamic_object_RAM_end =				*
-							ds.b object_size		; unused
 Breathing_bubbles					ds.b object_size		; for the main character
 							ds.b object_size		; for Tails in a Sonic and Tails game
 							ds.b object_size		; unused
@@ -286,9 +286,9 @@ Level_data_addr_RAM =					*
 .16x16Data1						ds.l 1
 .16x16Data2						ds.l 1
 .Music =						*
-.128x128RAM						ds.l 1
-.128x128Data1						ds.l 1
-.128x128Data2						ds.l 1
+.64x64RAM						ds.l 1
+.64x64Data1						ds.l 1
+.64x64Data2						ds.l 1
 .WaterFlag =						*
 .LayoutFGRAM						ds.l 1
 .LayoutFGData1						ds.l 1

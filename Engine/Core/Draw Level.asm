@@ -310,13 +310,13 @@ Get_LevelChunkColumn:
 		asr.w	#6,d3
 		add.w	d3,d3								; chunk ID to word
 		add.w	(a3,d1.w),d3
-		move.w	-4(a3,d3.w),d3							; move 64*64 chunk ID to d3
+		move.w	-4(a3,d3.w),d3							; move 64x64 chunk ID to d3
 		lsl.w	#5,d3								; multiply by $20
 		move.w	d0,d4
 		asr.w	#3,d4
 		andi.w	#6,d4
 		add.w	d4,d3
-		movea.l	(Level_data_addr_RAM.128x128RAM).w,a5
+		movea.l	(Level_data_addr_RAM.64x64RAM).w,a5
 		adda.l	d3,a5
 
 .return
@@ -534,13 +534,13 @@ Get_LevelAddrChunkRow:
 
 Get_ChunkRow:
 		moveq	#0,d3
-		move.w	(a4,d1.w),d3							; move 64*64 chunk ID to d3
+		move.w	(a4,d1.w),d3							; move 64x64 chunk ID to d3
 		lsl.w	#5,d3								; multiply by $20
 		move.w	d0,d4
 		asr.w	d4
 		andi.w	#$18,d4
 		add.w	d4,d3
-		movea.l	(Level_data_addr_RAM.128x128RAM).w,a5
+		movea.l	(Level_data_addr_RAM.64x64RAM).w,a5
 		adda.l	d3,a5
 		rts
 

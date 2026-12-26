@@ -24,7 +24,7 @@
 
 		; Art 1st 8x8 data, 2nd 8x8 data
 		; Blocks pointer, 1st 16x16 data, 2nd 16x16 data
-		; Chunks pointer, 1st 128x128 data, 2nd 128x128 data
+		; Chunks pointer, 1st 64x64 data, 2nd 64x64 data
 		; Layout FG pointer, 1st data, 2nd data
 		; Layout BG pointer, 1st data, 2nd data
 		; Solid pointer, 1st data, 2nd data
@@ -38,7 +38,7 @@
 		0, \
 		0, \
 		Chunk_table, \
-		DEZ_128x128_KosP, \
+		DEZ_64x64_KosP, \
 		0, \
 		Chunk_table+$800, \
 		DEZ1_Layout_FG_KosP, \
