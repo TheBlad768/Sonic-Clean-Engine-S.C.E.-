@@ -377,7 +377,7 @@ GetFloorPosition_BG:
 		add.w	4(a1,d0.w),d1
 		adda.w	d1,a1
 		moveq	#0,d1
-		move.w	(a1),d1								; move 64*64 chunk ID to d1
+		move.w	(a1),d1								; move 64x64 chunk ID to d1
 		lsl.w	#5,d1								; multiply by $20
 		move.w	d2,d0
 		lsr.w	d0
@@ -385,7 +385,7 @@ GetFloorPosition_BG:
 		add.w	d0,d1
 		andi.w	#6,d4
 		add.w	d4,d1
-		movea.l	(Level_data_addr_RAM.128x128RAM).w,a1
+		movea.l	(Level_data_addr_RAM.64x64RAM).w,a1
 		adda.l	d1,a1
 		rts
 
@@ -404,7 +404,7 @@ GetFloorPosition_FG:
 		add.w	4(a1,d0.w),d1
 		adda.w	d1,a1
 		moveq	#0,d1
-		move.w	(a1),d1								; move 64*64 chunk ID to d1
+		move.w	(a1),d1								; move 64x64 chunk ID to d1
 		lsl.w	#5,d1								; multiply by $20
 		move.w	d2,d0
 		lsr.w	d0
@@ -412,7 +412,7 @@ GetFloorPosition_FG:
 		add.w	d0,d1
 		andi.w	#6,d4
 		add.w	d4,d1
-		movea.l	(Level_data_addr_RAM.128x128RAM).w,a1
+		movea.l	(Level_data_addr_RAM.64x64RAM).w,a1
 		adda.l	d1,a1
 		rts
 
