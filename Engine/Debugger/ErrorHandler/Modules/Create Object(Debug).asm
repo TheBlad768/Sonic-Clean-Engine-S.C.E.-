@@ -10,7 +10,7 @@ Create_New_Object_RaiseError:
 		beq.s	.return
 
 		; debug
-		RaiseError "Object buffer overflow", .return
+		RaiseError "Object buffer overflow", .return(pc)
 
 .return
 		rts

@@ -11,7 +11,7 @@ SetUp_ObjAttributesSlotted_RaiseError:
 		blo.s	.return
 
 		; debug
-		RaiseError "Slotted object buffer overflow", .return
+		RaiseError "Slotted object buffer overflow", .return(pc)
 
 .return
 		rts

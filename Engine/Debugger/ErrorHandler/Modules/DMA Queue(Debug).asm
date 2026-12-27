@@ -11,7 +11,7 @@ Add_To_DMA_Queue_RaiseError:
 		bne.s	.return
 
 		; debug
-		RaiseError "DMA buffer overflow", .return
+		RaiseError "DMA buffer overflow", .return(pc)
 
 .return
 		rts

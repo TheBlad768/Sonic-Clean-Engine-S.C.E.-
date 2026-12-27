@@ -15,13 +15,13 @@ Load_Rings_RaiseError:
 .error
 
 		; debug
-		RaiseError "Ring status table overflow", .console
+		RaiseError "Ring status table overflow", .console(pc)
 
 .console
-		Console.WriteLine "It looks like you added too many%<endl>rings!%<endl>"
-		Console.WriteLine "%<pal1>Ring table current: %<pal2>%<.l a2>"
-		Console.WriteLine "%<pal1>Ring table start:   %<pal2>%<.l #Ring_status_table>"
-		Console.WriteLine "%<pal1>Ring table end:     %<pal2>%<.l #Ring_status_table_end>"
+		Console.WriteLine "It looks like you added too many%<_f_endl>rings!%<_f_endl>"
+		Console.WriteLine "%<_f_pal1>Ring table current: %<_f_pal2>%<.l a2>"
+		Console.WriteLine "%<_f_pal1>Ring table start:   %<_f_pal2>%<.l #Ring_status_table>"
+		Console.WriteLine "%<_f_pal1>Ring table end:     %<_f_pal2>%<.l #Ring_status_table_end>"
 
 .return
 		rts
@@ -41,18 +41,18 @@ RingTouchResponse_RaiseError:
 		; debug
 
 .y
-		RaiseError "Ring y position is corrupted", .console
+		RaiseError "Ring y position is corrupted", .console(pc)
 
 .x
-		RaiseError "Ring x position is corrupted", .console
+		RaiseError "Ring x position is corrupted", .console(pc)
 
 .console
-		Console.WriteLine "It seems you have a corrupted ring!%<endl>"
-		Console.WriteLine "%<pal1>Ring ROM current:    %<pal2>%<.l a2>"
-		Console.WriteLine "%<pal1>Ring x position:     %<pal2>%<.w (a2)>"
-		Console.WriteLine "%<pal1>Ring y position:     %<pal2>%<.w 2(a2)>%<endl>"
-		Console.WriteLine "%<pal1>Screen x wrap value: %<pal2>%<.w Screen_X_wrap_value>"
-		Console.WriteLine "%<pal1>Screen y wrap value: %<pal2>%<.w Screen_Y_wrap_value>"
+		Console.WriteLine "It seems you have a corrupted ring!%<_f_endl>"
+		Console.WriteLine "%<_f_pal1>Ring ROM current:    %<_f_pal2>%<.l a2>"
+		Console.WriteLine "%<_f_pal1>Ring x position:     %<_f_pal2>%<.w (a2)>"
+		Console.WriteLine "%<_f_pal1>Ring y position:     %<_f_pal2>%<.w 2(a2)>%<_f_endl>"
+		Console.WriteLine "%<_f_pal1>Screen x wrap value: %<_f_pal2>%<.w Screen_X_wrap_value>"
+		Console.WriteLine "%<_f_pal1>Screen y wrap value: %<_f_pal2>%<.w Screen_Y_wrap_value>"
 
 .return
 		rts
@@ -66,13 +66,13 @@ RingTouchResponse_Consume_RaiseError:
 		blo.w	.return
 
 		; debug
-		RaiseError "Ring consumption list overflow", .console
+		RaiseError "Ring consumption list overflow", .console(pc)
 
 .console
-		Console.WriteLine "It seems you have collected too many%<endl>rings at once!%<endl>"
-		Console.WriteLine "%<pal1>Ring list current: %<pal2>%<.l a3>"
-		Console.WriteLine "%<pal1>Ring list start:   %<pal2>%<.l #Ring_consumption_list>"
-		Console.WriteLine "%<pal1>Ring list end:     %<pal2>%<.l #Ring_consumption_list_end>"
+		Console.WriteLine "It seems you have collected too many%<_f_endl>rings at once!%<_f_endl>"
+		Console.WriteLine "%<_f_pal1>Ring list current: %<_f_pal2>%<.l a3>"
+		Console.WriteLine "%<_f_pal1>Ring list start:   %<_f_pal2>%<.l #Ring_consumption_list>"
+		Console.WriteLine "%<_f_pal1>Ring list end:     %<_f_pal2>%<.l #Ring_consumption_list_end>"
 
 .return
 		rts
