@@ -29,6 +29,10 @@ Please read the [license](LICENSE) before using this project.
 
     - There are no hardcoded things as there were in the original Sonic 3 & Knuckles. Complete freedom in your work;
 
+- New 64x64 level chunks format.
+
+    - Now the structure of the levels will be even more unique and complex.
+
 - Changed level layout format. Now there are two bytes for chunk IDs:
 
     - This will allow you to create more chunks for levels because there will be no one-byte limit here. This will allow you to port levels even from Sonic CD;
@@ -67,7 +71,7 @@ Please read the [license](LICENSE) before using this project.
 
 ## How to build the ROM
 
-To build this, use build.bat if you're a Windows user, or build.sh if you're a Linux user. The built ROM will be called 'S3CE.gen'. Use build_debug for debug things. The built ROM will be called 'S3CE.debug.gen'.
+To build this, use `build.bat` if you're a Windows user, or `build.sh` if you're a Linux user. The built ROM will be called `S3CE.gen`. Use `build_debug` for debug things. The built ROM will be called `S3CE.debug.gen`.
 
 ## Quick start
 
