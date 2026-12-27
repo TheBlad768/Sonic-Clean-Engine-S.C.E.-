@@ -11,7 +11,7 @@ Queue_KosPlus_RaiseError:
 		blo.s	.return
 
 		; debug
-		RaiseError "Kosinki Plus buffer overflow", .return
+		RaiseError "Kosinki Plus buffer overflow", .return(pc)
 
 .return
 		rts
@@ -25,7 +25,7 @@ Queue_KosPlus_Module_RaiseError:
 		blo.s	.return
 
 		; debug
-		RaiseError "Kosinki Plus Module buffer overflow", .return
+		RaiseError "Kosinki Plus Module buffer overflow", .return(pc)
 
 .return
 		rts

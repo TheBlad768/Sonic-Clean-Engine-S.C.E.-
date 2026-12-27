@@ -15,13 +15,13 @@ Load_Objects_RaiseError:
 .error
 
 		; debug
-		RaiseError "Object respawn table overflow", .console
+		RaiseError "Object respawn table overflow", .console(pc)
 
 .console
-		Console.WriteLine "It looks like you added too many%<endl>objects!%<endl>"
-		Console.WriteLine "%<pal1>Object table current: %<pal2>%<.l a2>"
-		Console.WriteLine "%<pal1>Object table start:   %<pal2>%<.l #Object_respawn_table>"
-		Console.WriteLine "%<pal1>Object table end:     %<pal2>%<.l #Object_respawn_table_end>"
+		Console.WriteLine "It looks like you added too many%<_f_endl>objects!%<_f_endl>"
+		Console.WriteLine "%<_f_pal1>Object table current: %<_f_pal2>%<.l a2>"
+		Console.WriteLine "%<_f_pal1>Object table start:   %<_f_pal2>%<.l #Object_respawn_table>"
+		Console.WriteLine "%<_f_pal1>Object table end:     %<_f_pal2>%<.l #Object_respawn_table_end>"
 
 .return
 		rts

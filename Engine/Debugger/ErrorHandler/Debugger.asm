@@ -1,13 +1,13 @@
 
 ; ===============================================================
 ; ---------------------------------------------------------------
-; MD Debugger and Error Handler v.2.6
+; MD Debugger and Error Handler v.2.7
 ;
 ;
 ; Documentation, references and source code are available at:
 ; - https://github.com/vladikcomper/md-modules
 ;
-; (c) 2016-2024, Vladikcomper
+; (c) 2016-2027, Vladikcomper
 ; ---------------------------------------------------------------
 ; Debugger definitions
 ; ---------------------------------------------------------------
@@ -38,6 +38,14 @@ DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ; - MDDBG__Str_OffsetLocation_32bit (example: 00001C04 SomeLoc+4)
 DEBUGGER__STR_OFFSET_SELECTOR:			equ		MDDBG__Str_OffsetLocation_24bit
 
+; Since MD Debugger 2.7 all formatted string constants are now prefixed,
+; e.g. `hex`/`pal0`/`endl` -> `_f_hex`/`_f_pal0`/`_f_endl`.
+; This only affects manually declared strings (e.g. `dc.b "Hello", _f_endl`),
+; formatted string macros syntax is unchanged (e.g. `Console.Write "Hello%<endl>"`).
+; For backwards compatibility reasons, legacy constants are still enabled by default,
+; though some newer disassemblies may want to disable them to avoid name clashes.
+; Use 0 to disable legacy constants
+DEBUGGER__LEGACY_FSTRING_CONSTANTS:			equ		0
 
 
 ; ===============================================================
@@ -50,12 +58,21 @@ DEBUGGER__STR_OFFSET_SELECTOR:			equ		MDDBG__Str_OffsetLocation_24bit
 ; ----------------------------
 
 ; General arguments format flags
+_f_hex		equ		$80			; flag to display as hexadecimal number
+_f_dec		equ		$90			; flag to display as decimal number
+_f_bin		equ		$A0			; flag to display as binary number
+_f_sym		equ		$B0			; flag to display as symbol (treat as offset, decode into symbol +displacement, if present)
+_f_symdisp	equ		$C0			; flag to display as symbol's displacement alone (DO NOT USE, unless complex formatting is required, see notes below)
+_f_str		equ		$D0			; flag to display as string (treat as offset, insert string from that offset)
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
 hex		equ		$80				; flag to display as hexadecimal number
 dec		equ		$90				; flag to display as decimal number
 bin		equ		$A0				; flag to display as binary number
 sym		equ		$B0				; flag to display as symbol (treat as offset, decode into symbol +displacement, if present)
 symdisp	equ		$C0				; flag to display as symbol's displacement alone (DO NOT USE, unless complex formatting is required, see notes below)
 str		equ		$D0				; flag to display as string (treat as offset, insert string from that offset)
+	endif
 
 ; NOTES:
 ;	* By default, the "sym" flag displays both symbol and displacement (e.g.: "Map_Sonic+$2E")
@@ -72,39 +89,65 @@ str		equ		$D0				; flag to display as string (treat as offset, insert string fro
 
 ; Additional flags ...
 ; ... for number formatters (hex, dec, bin)
-signed	equ		8				; treat number as signed (display + or - before the number depending on sign)
+_f_signed	equ		8			; treat number as signed (display + or - before the number depending on sign)
 
 ; ... for symbol formatter (sym)
-split	equ		8				; DO NOT write displacement (if present), skip and wait for "symdisp" flag to write it later (optional)
-forced	equ		4				; display "<unknown>" if symbol was not found, otherwise, plain offset is displayed by the displacement formatter
+_f_split	equ		8			; DO NOT write displacement (if present), skip and wait for "symdisp" flag to write it later (optional)
+_f_forced	equ		4			; display "<unknown>" if symbol was not found, otherwise, plain offset is displayed by the displacement formatter
 
 ; ... for symbol displacement formatter (symdisp)
-weak	equ		8				; DO NOT write plain offset if symbol is displayed as "<unknown>"
+_f_weak	equ		8			; DO NOT write plain offset if symbol is displayed as "<unknown>"
 
 ; Argument type flags:
 ; - DO NOT USE in formatted strings processed by macros, as these are included automatically
 ; - ONLY USE when writting down strings manually with DC.B
-byte	equ		0
-word	equ		1
-long	equ		3
+_f_byte	equ		0
+_f_word	equ		1
+_f_long	equ		3
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
+signed		equ		8
+split		equ		8
+forced		equ		4
+weak		equ		8
+byte		equ		0
+word		equ		1
+long		equ		3
+	endif
 
 ; -----------------------
 ; Console control flags
 ; -----------------------
 
 ; Plain control flags: no arguments following
+_f_endl	equ		$E0			; "End of line": flag for line break
+_f_cr		equ		$E6			; "Carriage return": jump to the beginning of the line
+_f_pal0	equ		$E8			; use palette line #0
+_f_pal1	equ		$EA			; use palette line #1
+_f_pal2	equ		$EC			; use palette line #2
+_f_pal3	equ		$EE			; use palette line #3
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
 endl	equ		$E0				; "End of line": flag for line break
 cr		equ		$E6				; "Carriage return": jump to the beginning of the line
 pal0	equ		$E8				; use palette line #0
 pal1	equ		$EA				; use palette line #1
 pal2	equ		$EC				; use palette line #2
 pal3	equ		$EE				; use palette line #3
+	endif
 
 ; Parametrized control flags: followed by 1-byte argument
+_f_setw		equ		$F0			; set line width: number of characters before automatic line break
+_f_setoff	equ		$F4			; set tile offset: lower byte of base pattern, which points to tile index of ASCII character 00
+_f_setpat	equ		$F8			; set tile pattern: high byte of base pattern, which determines palette flags and $100-tile section id
+_f_setx		equ		$FA			; set x-position
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
 setw	equ		$F0				; set line width: number of characters before automatic line break
 setoff	equ		$F4				; set tile offset: lower byte of base pattern, which points to tile index of ASCII character 00
 setpat	equ		$F8				; set tile pattern: high byte of base pattern, which determines palette flags and $100-tile section id
 setx	equ		$FA				; set x-position
+	endif
 
 ; -----------------------------
 ; Error handler control flags
@@ -148,8 +191,27 @@ ifdebug:	macro
     endm
 
 ; ---------------------------------------------------------------
-; Creates assertions for debugging
+; Creates compile-time assertions
 ; ---------------------------------------------------------------
+; EXAMPLES:
+;	static_assert '2+2=4'
+;	static_assert 'MY_CONST=42'
+; ---------------------------------------------------------------
+
+static_assert:	macro EXPR
+	if VAL(EXPR)
+	else
+		!error "Assertion failed: EXPR"
+	endif
+	endm
+
+
+; ---------------------------------------------------------------
+; Creates run-time assertions for debugging
+; ---------------------------------------------------------------
+; NOTE:
+;	Run-time asserts only work if `__DEBUG__` is defined.
+;
 ; EXAMPLES:
 ;	assert.b	d0, eq, #1		; d0 must be $01, or else crash
 ;	assert.w	d5, pl			; d5 must be positive
@@ -165,7 +227,8 @@ ifdebug:	macro
 ; ---------------------------------------------------------------
 
 assert:	macro	src, cond, dest, consoleprogram
-	ifdef __DEBUG__	; Assertions only work in DEBUG builds
+	; Assertions only work in DEBUG builds
+	ifdef __DEBUG__
 		move.w	sr, -(sp)
 		_assert.ATTRIBUTE	src, cond, dest, consoleprogram
 		move.w	(sp)+, sr
@@ -174,7 +237,8 @@ assert:	macro	src, cond, dest, consoleprogram
 
 ; Same as "assert", but doesn't save/restore CCR (can be used to save a few cycles)
 _assert:	macro	src, cond, dest, consoleprogram
-	ifdef __DEBUG__	; Assertions only work in DEBUG builds
+	; Assertions only work in DEBUG builds
+	ifdef __DEBUG__
 		if "dest"<>""
 			cmp.ATTRIBUTE	dest, src
 		else
@@ -252,10 +316,10 @@ RaiseError:	macro	string, consoleprogram, opts
 		endif
 		!align	2													; ... to tell Error handler to skip this byte, so it'll jump to ...
 		if DEBUGGER__EXTENSIONS__ENABLE
-			jsr		(consoleprogram).l										; ... an aligned "jsr" instruction that calls console program itself
+			jsr		consoleprogram										; ... an aligned "jsr" instruction that calls console program itself
 			jmp		(MDDBG__ErrorHandler_PagesController).l
 		else
-			jmp		(consoleprogram).l										; ... an aligned "jmp" instruction that calls console program itself
+			jmp		consoleprogram										; ... an aligned "jmp" instruction that calls console program itself
 		endif
 	else
 		if DEBUGGER__EXTENSIONS__ENABLE
@@ -374,7 +438,7 @@ _Console:	macro	argument1, argument2
 
 	case "run"
 		jsr		(MDDBG__ErrorHandler_ConsoleOnly).l
-		jsr		(argument1).l
+		jsr		argument1
 		bra.s	*
 
 	case "clear"
@@ -736,28 +800,60 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 		if ((strlen(.__type)==2)&&(substr(.__type,0,1)=="."))
 			.__param:	set		substr(string,.__midpos+1,.__endpos-.__midpos-1)	; param
 
-			; Validate format setting ("param")
-			if (strlen(.__param)<1)
-				.__param: 	set		"hex"			; if param is ommited, set it to "hex"
-			elseif (.__param=="signed")
-				.__param:	set		"hex+signed"	; if param is "signed", correct it to "hex+signed"
-			endif
+			; Decode format setting ("param") based on supported arguments (and their cobinations)
+			switch lowstring(.__param)
+			case "","hex"
+				.__param_val: set _f_hex
+			case "dec"
+				.__param_val: set _f_dec
+			case "bin"
+				.__param_val: set _f_bin
+			case "sym"
+				.__param_val: set _f_sym
+			case "str"
+				.__param_val: set _f_str
+			case "symdisp"
+				.__param_val: set _f_symdisp
+			case "signed","hex+signed","signed+hex","hex|signed","signed|hex"
+				.__param_val: set _f_hex|_f_signed
+			case "dec+signed","signed+dec","dec|signed","signed|dec"
+				.__param_val: set _f_dec|_f_signed
+			case "bin+signed","signed+bin","bin|signed","signed|bin"
+				.__param_val: set _f_bin|_f_signed
+			case "sym+split","split+sym","sym|split","split|sym"
+				.__param_val: set _f_sym|_f_split
+			case "sym+forced","forced+sym","sym|forced","forced|sym"
+				.__param_val: set _f_sym|_f_forced
+			case "sym+split+forced","sym+forced+split","forced+split+sym","forced+sym+split","split+forced+sym","split+sym+forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
+			case "sym|split|forced","sym|forced|split","forced|split|sym","forced|sym|split","split|forced|sym","split|sym|forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
+			case "symdisp+weak","weak+symdisp","symdisp|weak","weak|symdisp"
+				.__param_val: set _f_symdisp
+			elsecase
+				.__param_val: set val(.__param)
+			endcase
 
-			if (val(.__param) < $80)
+			if (.__param_val < $80)
 				!error "Illegal operand format setting: \{.__param}. Expected hex, dec, bin, sym, str or their derivatives."
 			endif
 
 			if (.__type==".b")
-				dc.b	val(.__param)
+				dc.b	.__param_val
 			elseif (.__type==".w")
-				dc.b	val(.__param)|1
+				dc.b	.__param_val|_f_word
 			else
-				dc.b	val(.__param)|3
+				dc.b	.__param_val|_f_long
 			endif
 
-		; Expression is an inline constant (e.g. %<endl> )
+		; Expression is an inline constant (e.g. `%<endl>`)
 		else
-			dc.b	val(substr(string,.__pos+1+1,.__endpos-.__pos-2))
+			.__const: 	set	substr(string,.__pos+1+1,.__endpos-.__pos-2)
+			; Manually `_f_` prefix to supported constants so they resolve; AS is terrible, so it's all about hacks.
+			if ((.__const == "endl")||(.__const == "cr")||(.__const == "pal0")||(.__const == "pal1")||(.__const == "pal2")||(.__const == "pal3")||(.__const == "setw")||(.__const == "setx")||(.__const == "setoff")||(.__const == "setpat")||(.__const == "symdisp"))
+				.__const:	set		"_f_\{.__const}"
+			endif
+			dc.b	val(.__const)
 		endif
 
 		.__lpos:	set		.__endpos+1
@@ -772,7 +868,7 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 	; Write part of string before the end
 	dc.b	substr(string, .__lpos, 0)
 	if addnewline
-		dc.b	endl
+		dc.b	_f_endl
 	endif
 	dc.b	0
 
