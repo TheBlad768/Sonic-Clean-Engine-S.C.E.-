@@ -800,7 +800,7 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 		if ((strlen(.__type)==2)&&(substr(.__type,0,1)=="."))
 			.__param:	set		substr(string,.__midpos+1,.__endpos-.__midpos-1)	; param
 
-			; Decode format setting ("param") based on supported arguments (and their cobinations)
+			; Decode format setting ("param") based on supported arguments (and their combinations)
 			switch lowstring(.__param)
 			case "","hex"
 				.__param_val: set _f_hex
@@ -828,8 +828,12 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 				.__param_val: set _f_sym|_f_split|_f_forced
 			case "sym|split|forced","sym|forced|split","forced|split|sym","forced|sym|split","split|forced|sym","split|sym|forced"
 				.__param_val: set _f_sym|_f_split|_f_forced
+			case "sym|split+forced","sym|forced+split","forced|split+sym","forced|sym+split","split|forced+sym","split|sym+forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
+			case "sym+split|forced","sym+forced|split","forced+split|sym","forced+sym|split","split+forced|sym","split+sym|forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
 			case "symdisp+weak","weak+symdisp","symdisp|weak","weak|symdisp"
-				.__param_val: set _f_symdisp
+				.__param_val: set _f_symdisp|_f_weak
 			elsecase
 				.__param_val: set val(.__param)
 			endcase
