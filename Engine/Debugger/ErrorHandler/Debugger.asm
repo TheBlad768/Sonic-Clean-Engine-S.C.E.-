@@ -832,6 +832,7 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 				.__param_val: set _f_sym|_f_split|_f_forced
 			case "sym+split|forced","sym+forced|split","forced+split|sym","forced+sym|split","split+forced|sym","split+sym|forced"
 				.__param_val: set _f_sym|_f_split|_f_forced
+			; NOTE: This shouldn't normally be used, because `symdisp` re-uses previous argument, but it's there to make parsing complete
 			case "symdisp+weak","weak+symdisp","symdisp|weak","weak|symdisp"
 				.__param_val: set _f_symdisp|_f_weak
 			elsecase
@@ -854,10 +855,15 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 		else
 			.__const: 	set	substr(string,.__pos+1+1,.__endpos-.__pos-2)
 			; Manually `_f_` prefix to supported constants so they resolve; AS is terrible, so it's all about hacks.
-			if ((.__const == "endl")||(.__const == "cr")||(.__const == "pal0")||(.__const == "pal1")||(.__const == "pal2")||(.__const == "pal3")||(.__const == "setw")||(.__const == "setx")||(.__const == "setoff")||(.__const == "setpat")||(.__const == "symdisp"))
-				.__const:	set		"_f_\{.__const}"
-			endif
-			dc.b	val(.__const)
+			switch lowstring(.__const)
+			case "symdisp+weak","weak+symdisp","symdisp|weak","weak|symdisp"
+				.__const_val:	set _f_symdisp|_f_weak
+			case "endl","cr","pal0","pal1","pal2","pal3","setw","setx","setoff","setpat","symdisp"
+				.__const_val:	set val(lowstring("_f_\{.__const}"))
+			elsecase
+				.__const_val:	set	val(lowstring(.__const))
+			endcase
+			dc.b	.__const_val
 		endif
 
 		.__lpos:	set		.__endpos+1
